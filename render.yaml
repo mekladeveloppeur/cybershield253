@@ -1,0 +1,8 @@
+# Deploiement en un clic sur Render.com (offre gratuite)
+services:
+  - type: web
+    name: cybershield253
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
