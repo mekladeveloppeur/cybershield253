@@ -118,7 +118,7 @@ def demo():
         return redirect(url_for("report", rid=cached))
     if not _scan_slots.acquire(timeout=120):
         return render_template("index.html", version=__version__,
-                               error="Le service est tres sollicite, reessayez dans une minute."), 503
+                               error="Le service est très sollicité, réessayez dans une minute."), 503
     try:
         result = run_audit(DEMO_DIR, AuditOptions())
         result.project = "projet-demo-vulnerable"
@@ -134,7 +134,7 @@ def scan():
     purge_old_reports()
     if rate_limited(client_ip()):
         return render_template("index.html", version=__version__,
-                               error="Limite atteinte : 15 audits par heure. Reessayez plus tard."), 429
+                               error="Limite atteinte : 15 audits par heure. Réessayez plus tard."), 429
 
     mode = request.form.get("mode", "repo")
     work = Path(tempfile.mkdtemp(prefix="cs253-"))
@@ -144,7 +144,7 @@ def scan():
         elif mode == "zip":
             upload = request.files.get("archive")
             if not upload or not upload.filename:
-                raise SourceError("Choisissez une archive .zip a envoyer.")
+                raise SourceError("Choisissez une archive .zip à envoyer.")
             zip_path = work / "upload.zip"
             upload.save(zip_path)
             extracted = work / "src"
@@ -156,12 +156,12 @@ def scan():
             dest = work / "manifests"
             dest.mkdir()
             project_dir = save_manifests(request.files.getlist("manifests"), dest)
-            label = "Fichiers de dependances"
+            label = "Fichiers de dépendances"
         else:
             raise SourceError("Mode d'audit inconnu.")
 
         if not _scan_slots.acquire(timeout=120):
-            raise SourceError("Le service est tres sollicite, reessayez dans une minute.")
+            raise SourceError("Le service est très sollicité, réessayez dans une minute.")
         try:
             result = run_audit(project_dir, AuditOptions())
         finally:
@@ -203,13 +203,13 @@ def report_sbom(rid: str):
 @app.errorhandler(404)
 def not_found(_e):
     return render_template("index.html", version=__version__,
-                           error="Rapport introuvable ou expire (les rapports sont conserves 24 h)."), 404
+                           error="Rapport introuvable ou expiré (les rapports sont conservés 24 h)."), 404
 
 
 @app.errorhandler(413)
 def too_large(_e):
     return render_template("index.html", version=__version__,
-                           error="Fichier trop volumineux (limite 25 Mo). Envoyez plutot le lien du depot."), 413
+                           error="Fichier trop volumineux (limite 25 Mo). Envoyez plutôt le lien du dépôt."), 413
 
 
 def main():

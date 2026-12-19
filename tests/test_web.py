@@ -95,3 +95,10 @@ def test_repo_url_validation(tmp_path, url):
 
 def test_unknown_report(client):
     assert client.get("/rapport/inexistant").status_code == 404
+
+
+def test_any_requirements_name(client):
+    resp = client.post("/scan", data={"mode": "files",
+                                      "manifests": [(io.BytesIO(b"pyyaml==5.3.1\n"), "1-requirements-prod.txt")]},
+                       content_type="multipart/form-data")
+    assert resp.status_code == 302

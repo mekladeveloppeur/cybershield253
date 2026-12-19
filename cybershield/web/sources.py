@@ -51,24 +51,24 @@ def extract_zip(zip_path: Path, dest: Path) -> Path:
     try:
         archive = zipfile.ZipFile(zip_path)
     except zipfile.BadZipFile:
-        raise SourceError("Le fichier envoye n'est pas une archive ZIP valide.")
+        raise SourceError("Le fichier envoyé n'est pas une archive ZIP valide.")
     with archive:
         members = archive.infolist()
         if len(members) > MAX_FILES:
             raise SourceError(f"Archive trop volumineuse (plus de {MAX_FILES} fichiers).")
         if sum(m.file_size for m in members) > MAX_UNCOMPRESSED:
-            raise SourceError("Archive trop volumineuse une fois decompressee (limite 150 Mo).")
+            raise SourceError("Archive trop volumineuse une fois décompressée (limite 150 Mo).")
         dest_resolved = dest.resolve()
         for m in members:
             name = PurePosixPath(m.filename.replace("\\", "/"))
             if name.is_absolute() or ".." in name.parts:
-                raise SourceError("Archive refusee : chemin de fichier dangereux detecte.")
+                raise SourceError("Archive refusée : chemin de fichier dangereux détecté.")
             mode = (m.external_attr >> 16) & 0o170000
             if mode == stat.S_IFLNK:
                 continue                                 # liens symboliques ignores
             target = (dest / name).resolve()
             if not str(target).startswith(str(dest_resolved) + os.sep) and target != dest_resolved:
-                raise SourceError("Archive refusee : chemin de fichier dangereux detecte.")
+                raise SourceError("Archive refusée : chemin de fichier dangereux détecté.")
             if m.is_dir():
                 target.mkdir(parents=True, exist_ok=True)
                 continue
@@ -86,14 +86,17 @@ def save_manifests(files, dest: Path) -> Path:
     saved = 0
     for storage in files:
         name = Path(storage.filename or "").name
-        if name.lower() not in ALLOWED_MANIFESTS and not (
-            name.lower().startswith("requirements") and name.lower().endswith(".txt")
-        ):
+        lower = name.lower()
+        if lower in ALLOWED_MANIFESTS:
+            target = lower if lower != "pipfile.lock" else "Pipfile.lock"
+        elif "requirements" in lower and lower.endswith(".txt"):
+            target = f"requirements-{saved + 1}.txt"     # nom normalise, quel que soit le nom envoye
+        else:
             continue
-        storage.save(dest / name)
+        storage.save(dest / target)
         saved += 1
     if not saved:
-        raise SourceError("Aucun fichier de dependances reconnu (requirements.txt, package-lock.json, "
+        raise SourceError("Aucun fichier de dépendances reconnu (requirements.txt, package-lock.json, "
                           "composer.lock, poetry.lock, Pipfile.lock, package.json).")
     return dest
 
@@ -102,10 +105,10 @@ def clone_repo(url: str, dest: Path) -> tuple[Path, str]:
     url = url.strip()
     m = REPO_URL.match(url)
     if not m:
-        raise SourceError("Adresse non acceptee. Exemple attendu : https://github.com/proprietaire/depot")
+        raise SourceError("Adresse non acceptée. Exemple attendu : https://github.com/proprietaire/depot")
     host, owner, repo = m.groups()
     if owner.startswith(("-", ".")) or repo.startswith(("-", ".")):
-        raise SourceError("Adresse non acceptee. Exemple attendu : https://github.com/proprietaire/depot")
+        raise SourceError("Adresse non acceptée. Exemple attendu : https://github.com/proprietaire/depot")
     clean_url = f"https://{host}/{owner}/{repo}.git"
     target = dest / repo
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1", "GIT_ASKPASS": "true"}
@@ -116,10 +119,10 @@ def clone_repo(url: str, dest: Path) -> tuple[Path, str]:
             check=True, timeout=GIT_TIMEOUT, env=env, capture_output=True,
         )
     except subprocess.TimeoutExpired:
-        raise SourceError("Le depot est trop long a telecharger (plus de 60 secondes).")
+        raise SourceError("Le dépôt est trop long à télécharger (plus de 60 secondes).")
     except subprocess.CalledProcessError:
-        raise SourceError("Depot introuvable ou prive. Seuls les depots publics peuvent etre audites en ligne.")
+        raise SourceError("Dépôt introuvable ou privé. Seuls les dépôts publics peuvent être audités en ligne.")
     shutil.rmtree(target / ".git", ignore_errors=True)
     if _dir_size(target) > GIT_MAX_SIZE:
-        raise SourceError("Depot trop volumineux pour l'audit en ligne (limite 200 Mo).")
+        raise SourceError("Dépôt trop volumineux pour l'audit en ligne (limite 200 Mo).")
     return target, f"{owner}/{repo}"
