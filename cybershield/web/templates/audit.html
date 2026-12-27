@@ -10,5 +10,6 @@
 <p class="demo">Pas de projet sous la main ? <a href="{% url 'demo' %}" data-demo>Voir un audit de démonstration</a></p></div></div>
 <div class="w" style="padding-top:0"><div class="trois"><div><h3>Failles connues</h3><p>Chaque dépendance est vérifiée. Le rapport donne la gravité et la version qui corrige.</p></div><div><h3>Secrets oubliés</h3><p>Clés AWS, jetons GitHub, mots de passe et clés privées. Ils sont masqués dans le rapport.</p></div><div><h3>Inventaire</h3><p>La liste des composants s'exporte au format SBOM CycloneDX 1.5.</p></div></div>
 <p class="note" style="margin-top:48px">Cet outil n'est pas un antivirus : il cherche les failles connues et les secrets oubliés, pas les virus. Le code envoyé n'est jamais exécuté. Il est supprimé dès la fin de l'audit, et le rapport est effacé après 24 heures. Seuls les noms et les versions des paquets sont vérifiés en ligne.</p>
-<p style="margin-top:28px">Vous cherchez des numéros de carte dans vos journaux ? <a href="{% url 'cartes' %}">Ouvrir l'outil Données de carte</a></p></div></main>{% endblock %}
+<p style="margin-top:28px">Vous cherchez des numéros de carte dans vos journaux ? <a href="{% url 'cartes' %}">Ouvrir l'outil Données de carte</a></p>
+<p style="margin-top:10px">Vous voulez contrôler les imprimantes de votre bureau ? <a href="{% url 'imprimantes' %}">Ouvrir l'outil Imprimantes</a></p></div></main>{% endblock %}
 {% block scripts %}<script src="{% static 'audit.js' %}?v={{ version }}"></script>{% endblock %}

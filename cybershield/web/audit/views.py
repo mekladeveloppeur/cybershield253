@@ -1,11 +1,13 @@
 """Audit d'un projet logiciel et page des donnees de carte."""
 
+import hashlib
 import json
 import secrets
 import shutil
 import tempfile
 import threading
 import time
+from functools import lru_cache
 from pathlib import Path
 
 from django.conf import settings
@@ -17,6 +19,9 @@ from django.views.decorators.http import require_POST, require_safe
 
 from cybershield import __version__
 from cybershield.card_data.db_watch import LABELS, watch_log
+from cybershield.printers import programme
+from cybershield.printers.report import LABELS as IMPRIMANTES_GRAVITES
+from cybershield.printers.scanner import RULES
 from cybershield.supply_chain.audit import AuditOptions, run_audit
 from cybershield.supply_chain.report import render_html
 
@@ -147,6 +152,26 @@ def cartes(request):
     resultat, _ = watch_log(settings.EXAMPLES / "journaux-base-demo" / "mariadb-slow.log")
     return render(request, "cartes.html", {"exemple": exemple,
                                            "alertes": [(a, LABELS[a.kind]) for a in resultat.alerts]})
+
+
+@lru_cache(maxsize=1)
+def _programme() -> tuple[bytes, str]:
+    contenu = programme.build()
+    return contenu, hashlib.sha256(contenu).hexdigest()
+
+
+@require_safe
+def imprimantes(request):
+    """Le controle se fait chez le visiteur : le serveur ne contacte jamais une imprimante."""
+    regles = [(IMPRIMANTES_GRAVITES[r[0]], r[2], r[3]) for r in RULES.values()]
+    return render(request, "imprimantes.html", {"regles": regles, "fichier": programme.FILE_NAME, "empreinte": _programme()[1],
+                                                "depot": "https://github.com/mekladeveloppeur/cybershield253"})
+
+
+@require_safe
+def imprimantes_programme(request):
+    return HttpResponse(_programme()[0], content_type="application/octet-stream", headers={
+        "Content-Disposition": f'attachment; filename="{programme.FILE_NAME}"', "X-Content-Type-Options": "nosniff"})
 
 
 @require_safe

@@ -126,6 +126,28 @@ Une version web est disponible sur la page `/cartes` : le texte est analysé **d
 
 Voir aussi la [surveillance d'une base](docs/surveillance-base.md), l'[intégration Wazuh](integrations/wazuh/README.md) et le [playbook](playbooks/PB-donnees-de-carte.md).
 
+### Module Imprimantes (prototype)
+
+Trouve les imprimantes d'un réseau **privé**, lit leur configuration et donne une note de A à F.
+À lancer depuis un ordinateur du même réseau, **avec l'accord du responsable**.
+
+```bash
+cybershield imprimantes --demo                                          # fausse imprimante, sans risque
+cybershield imprimantes 192.168.1.50 --accord "Nom, fonction"           # une imprimante
+cybershield imprimantes 192.168.1.0/24 --accord "Nom, fonction"         # un réseau, 256 adresses au maximum
+```
+
+Sur le site, la page `/imprimantes` donne le même outil en un seul fichier, `cybershield-imprimantes.pyz`, sans rien à installer
+d'autre que Python 3.8 ou plus récent.
+
+Contrôles : Telnet, FTP, SNMP « public », page d'administration sans HTTPS, port 9100, IPP sans chiffrement, LPD, ancien TLS.
+L'outil **lit seulement** : il n'essaie aucun mot de passe, n'imprime rien et ne change aucun réglage.
+
+**Limites :** prototype essayé sur une imprimante fictive et, en laboratoire, avec de vrais logiciels (ippeveprinter de CUPS et Net-SNMP), pas encore sur une
+imprimante de bureau. Il ne sait pas si le mot de passe d'usine a été changé, donc la note
+ne dépasse pas B sans `--mot-de-passe-change`. Les bulletins CVE sont « à vérifier » selon le modèle exact. Il ne détecte pas
+une imprimante déjà piratée et ne remplace pas un test d'intrusion.
+
 ### Résultats produits
 
 ```
@@ -229,6 +251,7 @@ Les tests simulent les API externes : ils s'exécutent sans réseau.
 | **3. Surface d'exposition** : score de sécurité des domaines .dj (SPF, DKIM, DMARC, TLS, en-têtes HTTP, DNSSEC) | 🔜 En développement |
 | **4. SOC Lite** : console d'alertes Wazuh, Splunk et autres SIEM, notes d'analyse | ✅ Première version |
 | **5. Conformité ISO 27001** : correspondance des constats avec les contrôles et plan d'action | 📅 Planifié |
+| **Imprimantes** : configuration des imprimantes réseau | 🧪 Prototype |
 | **Actualités et projets** administrés avec Django | ✅ Première version |
 | **Plusieurs organisations** et rôles | 📅 Planifié |
 

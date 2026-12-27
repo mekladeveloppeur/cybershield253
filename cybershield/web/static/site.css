@@ -82,7 +82,7 @@ pre{background:var(--navy);color:#dce8f5;padding:20px;border-radius:8px;overflow
 .liens{display:flex;gap:8px 24px;flex-wrap:wrap;font-weight:600;margin-top:16px}
 .etat{display:inline-flex;align-items:center;gap:9px;margin-top:8px}.etat::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue)}.etat.disponible::before{background:#16a34a}.etat.idee::before{background:none;border:2px solid #7f93aa}
 /* outils */
-.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(28px,4vw,56px);margin-top:40px}
+.outs{display:grid;grid-template-columns:repeat(2,1fr);gap:44px clamp(28px,4vw,56px);margin-top:40px}
 .outs li{border-top:3px solid var(--sky);padding-top:22px}.outs p{margin:12px 0 16px}.outs a{font-weight:600}
 /* formulaires */
 .panneau{background:var(--tint);padding:clamp(20px,3.5vw,38px);border-radius:12px;max-width:860px}
