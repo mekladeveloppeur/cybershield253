@@ -3,7 +3,7 @@
 
 // ---------- a remplir ----------
 const JETON = 'COLLER-ICI-LE-MEME-JETON-QUE-DANS-RENDER';
-const EMAIL = 'mekladeveloppeur@gmail.com';
+const EMAIL = 'COLLER-ICI-VOTRE-EMAIL';
 const WHATSAPP_NUMERO = '';   // facultatif, avec l'indicatif, par exemple 253XXXXXXXX
 const WHATSAPP_CLE = '';      // facultatif, la cle donnee par CallMeBot
 const HEURE = 8;              // heure de Djibouti
