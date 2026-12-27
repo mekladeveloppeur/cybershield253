@@ -257,3 +257,8 @@ rich = {version = "13.0.0", extras = ["x"]}
     deps, errors = collect_dependencies(tmp_path)
     assert not errors and {d.name: d.version for d in deps} == {
         "requests": "2.19.0", "jinja2": None, "django": None, "pytest": "8.0.0", "flask": "2.0.1", "numpy": None, "rich": "13.0.0"}
+
+
+def test_no_green_line_without_versions(tmp_path):
+    from cybershield.supply_chain.report import render_html
+    assert "sont à jour" not in render_html(_audit(tmp_path, {"main.py": "print(1)"}))

@@ -5,6 +5,7 @@ Variables d'environnement (voir docs/plateforme.md) :
   DATABASE_URL       base PostgreSQL permanente (Neon, Render...). Sans elle : SQLite local.
   DJANGO_SECRET_KEY  cle secrete des sessions
   ADMIN_CHEMIN       adresse secrete de l'administration (defaut : gestion)
+  VISITES_JETON      jeton du rapport quotidien des visites (20 caracteres au minimum)
 """
 
 import os
@@ -44,7 +45,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "django_otp", "django_otp.plugins.otp_totp", "django_otp.plugins.otp_static",
-    "cybershield.web.contenu", "cybershield.web.soc",
+    "cybershield.web.contenu", "cybershield.web.soc", "cybershield.web.visites",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -59,6 +60,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "cybershield.web.securite.ConnexionMiddleware",
+    "cybershield.web.visites.compteur.VisitesMiddleware",
 ]
 ROOT_URLCONF = "cybershield.web.urls"
 WSGI_APPLICATION = "cybershield.web.wsgi.application"
@@ -91,6 +93,7 @@ CSRF_FAILURE_VIEW = "cybershield.web.contenu.views.page_expiree"
 OTP_TOTP_ISSUER = "Cyber Shield 253"
 
 WHATSAPP = os.environ.get("WHATSAPP", "mekla_boy").strip().lstrip("@")     # nom d'utilisateur WhatsApp de l'equipe
+VISITES_JETON = os.environ.get("VISITES_JETON", "").strip()                # lecture du rapport quotidien des visites
 
 LANGUAGE_CODE, TIME_ZONE, USE_TZ, USE_I18N = "fr", "Africa/Djibouti", True, True
 STATIC_URL = "/static/"

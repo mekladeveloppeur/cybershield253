@@ -15,5 +15,7 @@ services:
         sync: false
       - key: ADMIN_MOT_DE_PASSE    # 12 caracteres au minimum
         sync: false
+      - key: VISITES_JETON         # rapport quotidien des visites
+        sync: false
       - key: ADMIN_CHEMIN          # adresse secrete de l'administration
         sync: false

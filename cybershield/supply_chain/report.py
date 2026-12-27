@@ -142,6 +142,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <td><code>{{ o.name }}</code> <span class="muted">{{ o.ecosystem }}</span></td><td>{{ o.current }}</td><td><strong>{{ o.latest }}</strong></td><td class="muted">{{ o.source_file }}</td></tr>
     {% endfor %}
   </table>
+  {% elif r.checks.get('outdated') and not r.verified %}<p class="muted">Rien à comparer : aucune version exacte.</p>
   {% elif r.checks.get('outdated') %}<p class="ok">&#10003; Toutes les dépendances figées sont à jour.</p>
   {% else %}<p class="muted">Vérification non effectuée.</p>{% endif %}
 
