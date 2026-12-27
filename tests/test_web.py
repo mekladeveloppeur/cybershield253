@@ -5,17 +5,22 @@ import zipfile
 
 import pytest
 
-pytest.importorskip("flask")
+pytest.importorskip("django")
 
 from cybershield.supply_chain import audit as audit_mod
-from cybershield.web import app as web
+from django.core.files.uploadedfile import SimpleUploadedFile
+
+from cybershield.web.audit import views as web
 from cybershield.web.sources import SourceError, clone_repo, extract_zip
 from test_supply_chain import FakeRegistry, FakeSession
 from cybershield.supply_chain.osv_client import OSVClient
 
 
+pytestmark = pytest.mark.django_db
+
+
 @pytest.fixture
-def client(monkeypatch):
+def visiteur(client, monkeypatch):
     real = audit_mod.run_audit
 
     def fake_run_audit(path, options=None, **kw):
@@ -23,10 +28,9 @@ def client(monkeypatch):
                     registry_client=FakeRegistry())
 
     monkeypatch.setattr(web, "run_audit", fake_run_audit)
-    web._reports.clear()
-    web._hits.clear()
-    web.app.config["TESTING"] = True
-    return web.app.test_client()
+    web._rapports.clear()
+    web.audits_par_heure.passages.clear()
+    return client
 
 
 def _zip(entries: dict) -> bytes:
@@ -37,43 +41,41 @@ def _zip(entries: dict) -> bytes:
     return buf.getvalue()
 
 
-def test_home_and_health(client):
-    assert "Cyber Shield 253" in client.get("/").get_data(as_text=True)
-    assert client.get("/health").get_json()["status"] == "ok"
-    assert client.get("/").headers["X-Frame-Options"] == "DENY"
+def test_home_and_health(visiteur):
+    assert "Cyber Shield 253" in visiteur.get("/").content.decode()
+    assert visiteur.get("/health", headers={"host": "sonde.interne"}).json()["status"] == "ok"
+    assert visiteur.get("/").headers["X-Frame-Options"] == "DENY"
 
 
-def test_demo_report(client):
-    resp = client.get("/demo")
+def test_demo_report(visiteur):
+    resp = visiteur.get("/demo")
     assert resp.status_code == 302
-    page = client.get(resp.headers["Location"]).get_data(as_text=True)
+    page = visiteur.get(resp.headers["Location"]).content.decode()
     assert "CVE-2020-14343" in page and "Nouvel audit" in page
     assert "Dj1b0ut1Pr0d2025" not in page        # secrets masques
 
 
-def test_zip_upload(client):
+def test_zip_upload(visiteur):
     data = _zip({"monprojet/requirements.txt": "pyyaml==5.3.1\n",
                  "monprojet/app.py": 'password = "Zk7#pQ2!vLm9xR4t"\n'})
-    resp = client.post("/scan", data={"mode": "zip", "archive": (io.BytesIO(data), "monprojet.zip")},
-                       content_type="multipart/form-data")
+    resp = visiteur.post("/scan", data={"mode": "zip", "archive": SimpleUploadedFile("monprojet.zip", data)})
     assert resp.status_code == 302
     rid = resp.headers["Location"].rsplit("/", 1)[1]
-    report = client.get(f"/rapport/{rid}/json").get_json()
+    report = visiteur.get(f"/rapport/{rid}/json").json()
     assert report["summary"]["vulnerabilities"]["CRITIQUE"] == 1
     assert report["summary"]["secrets"] == 1
-    assert client.get(f"/rapport/{rid}/sbom").get_json()["bomFormat"] == "CycloneDX"
+    assert visiteur.get(f"/rapport/{rid}/sbom").json()["bomFormat"] == "CycloneDX"
 
 
-def test_manifest_upload(client):
-    resp = client.post("/scan", data={"mode": "files",
-                                      "manifests": [(io.BytesIO(b"pyyaml==5.3.1\n"), "requirements.txt")]},
-                       content_type="multipart/form-data")
+def test_manifest_upload(visiteur):
+    resp = visiteur.post("/scan", data={"mode": "files",
+                                      "manifests": [SimpleUploadedFile("requirements.txt", b"pyyaml==5.3.1\n")]})
     assert resp.status_code == 302
 
 
-def test_bad_repo_url(client):
-    resp = client.post("/scan", data={"mode": "repo", "repo_url": "file:///etc/passwd"})
-    assert resp.status_code == 400 and "Adresse non accept" in resp.get_data(as_text=True)
+def test_bad_repo_url(visiteur):
+    resp = visiteur.post("/scan", data={"mode": "repo", "repo_url": "file:///etc/passwd"})
+    assert resp.status_code == 400 and "Adresse non accept" in resp.content.decode()
 
 
 def test_zip_slip_rejected(tmp_path):
@@ -93,12 +95,11 @@ def test_repo_url_validation(tmp_path, url):
         clone_repo(url, tmp_path)
 
 
-def test_unknown_report(client):
-    assert client.get("/rapport/inexistant").status_code == 404
+def test_unknown_report(visiteur):
+    assert visiteur.get("/rapport/inexistant").status_code == 404
 
 
-def test_any_requirements_name(client):
-    resp = client.post("/scan", data={"mode": "files",
-                                      "manifests": [(io.BytesIO(b"pyyaml==5.3.1\n"), "1-requirements-prod.txt")]},
-                       content_type="multipart/form-data")
+def test_any_requirements_name(visiteur):
+    resp = visiteur.post("/scan", data={"mode": "files",
+                                      "manifests": [SimpleUploadedFile("1-requirements-prod.txt", b"pyyaml==5.3.1\n")]})
     assert resp.status_code == 302

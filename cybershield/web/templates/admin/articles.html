@@ -1,0 +1,2 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}{% if has_add_permission %}<li><form method="post" action="{% url 'admin:contenu_veille' %}" style="display:inline">{% csrf_token %}<button type="submit" class="button" style="border-radius:15px;padding:6px 14px">Chercher les nouveautés</button></form></li>{% endif %}{{ block.super }}{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load static %}
+{% block titre %}Cyber Shield 253 : actualités, outils et projets de cybersécurité{% endblock %}
+{% block contenu %}<main id="contenu">
+<div class="hero dark grille"><canvas aria-hidden="true"></canvas>
+ <div class="copy"><h1>Cyber Shield 253</h1>
+  <p class="role">L'actualité cyber, des outils de défense et des projets SOC, conçus à Djibouti.</p>
+  <div class="acts"><a class="btn p" href="{% url 'actualites' %}">Lire les actualités</a><a class="btn" href="{% url 'audit' %}">Auditer un projet</a></div></div>
+ <div class="me">{% include "bouclier.svg.html" %}<svg class="arc" viewBox="0 0 200 200" aria-hidden="true"><g stroke="#74bdf8" stroke-width="1.8"><path d="M100 4a96 96 0 0 1 83 48"/><path d="M100 196a96 96 0 0 1-83-48"/></g><g stroke-width="2.8"><path stroke="#45cf75" d="M10 80a92 92 0 0 1 22-42"/><path stroke="#ff5a66" d="M190 120a92 92 0 0 1-10 26"/></g></svg></div>
+ <button class="pause" type="button" aria-pressed="false" aria-label="Mettre l'animation en pause"><svg class="pa" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg><svg class="pl" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg></button>
+</div>
+<section class="w"><div class="entre"><h2>Actualités</h2><a href="{% url 'actualites' %}">Toutes les actualités</a></div>
+{% if une %}<article class="une"><div>{% include "meta.html" with a=une %}<h3><a href="{{ une.get_absolute_url }}">{{ une.titre }}</a></h3><p>{{ une.resume }}</p></div>
+{% if une.image %}<img src="{{ une.image.get_absolute_url }}" width="{{ une.image.largeur }}" height="{{ une.image.hauteur }}" alt="{{ une.image_alt }}">{% endif %}</article>
+<ul class="liste">{% for a in articles %}<li>{% include "meta.html" %}<div><h3><a href="{{ a.get_absolute_url }}">{{ a.titre }}</a></h3><p>{{ a.resume }}</p></div></li>{% endfor %}</ul>
+{% else %}<p class="vide">Le premier article arrive bientôt. En attendant, essayez les outils plus bas.</p>{% endif %}</section>
+{% if projets %}<section class="tint"><div class="w"><div class="entre"><h2>Projets</h2><a href="{% url 'projets' %}">Tous les projets</a></div>{% include "liste_projets.html" %}</div></section>{% endif %}
+<section class="dark grille"><div class="w"><h2>Outils à essayer</h2><ul class="outs">
+ <li><h3>Audit d'un projet</h3><p>Trouve les failles connues dans les dépendances et les secrets oubliés dans le code, puis donne une note de A à F.</p><a href="{% url 'audit' %}">Auditer un projet</a></li>
+ <li><h3>Données de carte</h3><p>Cherche les numéros de carte et les CVV dans vos journaux. Tout se passe dans votre navigateur.</p><a href="{% url 'cartes' %}">Analyser un journal</a></li>
+ <li><h3>Console SOC</h3><p>Reçoit les alertes de Wazuh, de Splunk et d'autres SIEM dans un tableau privé.</p><a href="{% url 'soc' %}">Voir comment ça marche</a></li></ul></div></section>
+</main>{% endblock %}
+{% block scripts %}<script src="{% static 'radar.js' %}?v={{ version }}" defer></script>{% endblock %}

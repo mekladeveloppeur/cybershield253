@@ -81,6 +81,51 @@ cybershield scan . --fail-on elevee
 
 Sans installation : `python -m cybershield scan <dossier>`.
 
+### Module 2 : données de carte bancaire
+
+Cherche les **numéros de carte** et les **CVV** oubliés dans des journaux (`.gz` compris), CSV, JSON, exports SQL,
+PDF, fichiers Excel et bases actives. Surveille aussi les lectures massives et les exports.
+
+```bash
+# Essai sur des données fictives (numéros de test)
+cybershield cartes examples/donnees-carte-demo
+
+# Écrire aussi des copies sans données de carte (les originaux ne changent pas)
+cybershield cartes /var/log/mon-appli --copie-masquee ./logs-propres
+
+# Envoyer des événements à Wazuh, ou bloquer un pipeline
+cybershield cartes /var/log/mon-appli --evenements /var/log/cybershield/cartes.json
+cybershield cartes logs/ --fail-on elevee
+
+# PDF, Excel et bases : bibliothèques facultatives
+pip install -e ".[documents,bases]"
+cybershield cartes ./documents
+cybershield cartes-base postgresql://audit@serveur/boutique      # lecture seule, mot de passe demandé
+
+# Lectures massives et exports, de jour comme de nuit
+cybershield surveiller-base examples/journaux-base-demo/mariadb-slow.log
+```
+
+Pour `cartes-base`, créer un compte dédié qui n'a que le droit `SELECT`.
+
+| Constat | Gravité | Exigence |
+|---|---|---|
+| CVV ou piste magnétique conservé | Critique | PCI DSS 3.3.1 |
+| Numéro de carte en clair, avec un indice autour | Élevée | PCI DSS 3.5.1 |
+| Numéro de carte possible, sans indice | Moyenne | PCI DSS 3.5.1 |
+
+Un numéro est retenu s'il a la forme d'un réseau connu (Visa, Mastercard, American Express, Discover, JCB,
+UnionPay, Diners) **et** passe l'algorithme de Luhn. Les rapports ne contiennent jamais de numéro complet.
+
+**Limites :** pas de lecture des images, PDF scannés, anciens `.xls` ni données chiffrées ; dans une base, seules les
+10 000 premières lignes de chaque table sont lues (`--lignes`) ; les cartes locales hors de ces
+réseaux ne sont pas reconnues ; un numéro coupé sur deux lignes n'est pas vu. Une analyse vide ne prouve pas
+la conformité et ne remplace pas un audit PCI DSS mené par un QSA.
+
+Une version web est disponible sur la page `/cartes` : le texte est analysé **dans le navigateur**, rien n'est envoyé au serveur.
+
+Voir aussi la [surveillance d'une base](docs/surveillance-base.md), l'[intégration Wazuh](integrations/wazuh/README.md) et le [playbook](playbooks/PB-donnees-de-carte.md).
+
 ### Résultats produits
 
 ```
@@ -106,6 +151,8 @@ rapport s'affiche en quelques secondes (téléchargeable en JSON, SBOM CycloneDX
 
 ```bash
 pip install -e ".[web]"
+cybershield-web migrate              # prepare la base
+cybershield-web createsuperuser      # votre compte d'administration, une seule fois
 cybershield-web                      # puis ouvrir http://127.0.0.1:8080
 ```
 
@@ -114,6 +161,11 @@ contre les archives piégées (zip-slip, zip-bomb, liens symboliques), dépôts 
 HTTPS avec clone superficiel et délai maximal, taille limitée (25 Mo envoyés, 150 Mo décompressés),
 limitation à 15 audits par heure et par adresse IP, en-têtes de sécurité HTTP (CSP, HSTS,
 X-Frame-Options), rapports effacés après 24 h, conteneur exécuté sans privilèges root.
+
+### Actualités, projets et console SOC
+
+Le site est une application Django : actualités et projets gérés dans `/gestion/`, alertes de Wazuh et de Splunk dans
+`/soc/alertes/`. Guide complet : [`docs/plateforme.md`](docs/plateforme.md).
 
 ### Déploiement 24h/24 (Docker)
 
@@ -173,10 +225,12 @@ Les tests simulent les API externes : ils s'exécutent sans réseau.
 | Module | Statut |
 |---|---|
 | **1. Supply Chain Audit** (CLI + interface web) | ✅ Prototype fonctionnel, en ligne |
-| **2. Surface d'exposition** : score de sécurité des domaines .dj (SPF, DKIM, DMARC, TLS, en-têtes HTTP, DNSSEC) | 🔜 En développement |
-| **3. SOC Lite** : agent de collecte de logs, règles Sigma, alertes et tickets d'incident | 📅 Planifié |
-| **4. Conformité ISO 27001** : correspondance des constats avec les contrôles et plan d'action | 📅 Planifié |
-| **Tableau de bord web** multi-organisations (FastAPI, PostgreSQL, MFA, rôles) | 📅 Planifié |
+| **2. Données de carte** : fichiers, PDF, Excel, bases actives, lectures massives et exports | ✅ Première version |
+| **3. Surface d'exposition** : score de sécurité des domaines .dj (SPF, DKIM, DMARC, TLS, en-têtes HTTP, DNSSEC) | 🔜 En développement |
+| **4. SOC Lite** : console d'alertes Wazuh, Splunk et autres SIEM, notes d'analyse | ✅ Première version |
+| **5. Conformité ISO 27001** : correspondance des constats avec les contrôles et plan d'action | 📅 Planifié |
+| **Actualités et projets** administrés avec Django | ✅ Première version |
+| **Plusieurs organisations** et rôles | 📅 Planifié |
 
 ## Auteur
 

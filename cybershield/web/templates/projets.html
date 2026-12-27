@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block titre %}Projets – Cyber Shield 253{% endblock %}
+{% block contenu %}<main id="contenu"><div class="tete dark grille"><div class="w"><h1>Projets</h1><p>Des projets SOC et cybersécurité, avec leur code quand il est public.</p></div></div>
+<div class="w court">{% if projets %}{% include "liste_projets.html" %}{% else %}<p class="vide">Aucun projet publié pour l'instant.</p>{% endif %}</div></main>{% endblock %}

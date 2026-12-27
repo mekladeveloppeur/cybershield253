@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 cybershield-rapports/
 tests/
+*.sqlite3
+.env

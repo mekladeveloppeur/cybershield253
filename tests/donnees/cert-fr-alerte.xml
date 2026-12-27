@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0"><channel><title>CERT-FR</title><link>https://www.cert.cyber.gouv.fr/feed/</link>
+<item><title>Vulnérabilité dans Apple Mac OS X (24 juillet 2015)</title><link>https://www.cert.cyber.gouv.fr/alerte/CERTFR-2015-ALE-009/</link><description>...</description><guid isPermaLink="true">https://www.cert.cyber.gouv.fr/alerte/CERTFR-2015-ALE-009/</guid><pubDate>Fri, 24 Jul 2015 00:00:00 +0000</pubDate></item>
+<item><title>[MàJ] Vulnérabilité dans OpenSSH (05 novembre 2026)</title><link>https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-015/</link><description>...</description><guid isPermaLink="true">https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-015/</guid><pubDate>Thu, 05 Nov 2026 00:00:00 +0000</pubDate></item>
+<item><title>Multiples vulnérabilités dans les produits Papercut (24 décembre 2026)</title><link>https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-025/</link><description>...</description><guid isPermaLink="true">https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-025/</guid><pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate></item>
+</channel></rss>

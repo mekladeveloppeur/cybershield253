@@ -1,0 +1,1 @@
+<form method="post" style="margin-top:14px">{% csrf_token %}<label for="code" style="color:#fff">Code</label><input class="code" id="code" name="code" autocomplete="one-time-code" maxlength="20" required{% if etape == "code" %} autofocus{% endif %}><button class="btn p" style="margin-top:16px">{{ bouton }}</button></form>

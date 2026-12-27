@@ -1,0 +1,54 @@
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 4  Schema: boutique  QC_hit: No
+# Query_time: 0.000197  Lock_time: 0.000057  Rows_sent: 1  Rows_examined: 4
+# Rows_affected: 0  Bytes_sent: 354
+SET timestamp=1798327146;
+select * from cartes where numero='4111111111111111' limit 1;
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 4  Schema: boutique  QC_hit: No
+# Query_time: 0.001975  Lock_time: 0.000016  Rows_sent: 5000  Rows_examined: 5000
+# Rows_affected: 0  Bytes_sent: 298587
+SET timestamp=1798327146;
+select * from cartes;
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 5  Schema: boutique  QC_hit: No
+# Query_time: 0.000766  Lock_time: 0.000046  Rows_sent: 3000  Rows_examined: 3000
+# Rows_affected: 0  Bytes_sent: 63922
+SET timestamp=1798327146;
+select * from produits;
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 6  Schema: boutique  QC_hit: No
+# Query_time: 0.000173  Lock_time: 0.000053  Rows_sent: 400  Rows_examined: 401
+# Rows_affected: 0  Bytes_sent: 8683
+SET timestamp=1798327146;
+select numero from cartes limit 400 offset 1;
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 7  Schema: boutique  QC_hit: No
+# Query_time: 0.000168  Lock_time: 0.000053  Rows_sent: 400  Rows_examined: 402
+# Rows_affected: 0  Bytes_sent: 8683
+SET timestamp=1798327146;
+select numero from cartes limit 400 offset 2;
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 8  Schema: boutique  QC_hit: No
+# Query_time: 0.000163  Lock_time: 0.000053  Rows_sent: 400  Rows_examined: 403
+# Rows_affected: 0  Bytes_sent: 8683
+SET timestamp=1798327146;
+select numero from cartes limit 400 offset 3;
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 9  Schema: boutique  QC_hit: No
+# Query_time: 0.001743  Lock_time: 0.000023  Rows_sent: 5000  Rows_examined: 5000
+# Rows_affected: 0  Bytes_sent: 298587
+SET timestamp=1798327146;
+SELECT /*!40001 SQL_NO_CACHE */ `id`, `client`, `numero`, `cvv`, `cree` FROM `cartes`;
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 9  Schema: boutique  QC_hit: No
+# Query_time: 0.000655  Lock_time: 0.000017  Rows_sent: 3000  Rows_examined: 3000
+# Rows_affected: 0  Bytes_sent: 63922
+SET timestamp=1798327146;
+SELECT /*!40001 SQL_NO_CACHE */ `id`, `nom` FROM `produits`;
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 13  Schema: boutique  QC_hit: No
+# Query_time: 0.000206  Lock_time: 0.000000  Rows_sent: 0  Rows_examined: 0
+# Rows_affected: 0  Bytes_sent: 64
+SET timestamp=1798327330;
+delete from cartes;

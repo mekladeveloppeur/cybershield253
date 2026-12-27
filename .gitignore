@@ -7,4 +7,5 @@ venv/
 .venv/
 .pytest_cache/
 cybershield-rapports/
-/.env
+.env
+*.sqlite3

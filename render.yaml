@@ -1,4 +1,4 @@
-# Deploiement en un clic sur Render.com (offre gratuite)
+# Deploiement sur Render.com (offre gratuite). Guide : docs/plateforme.md
 services:
   - type: web
     name: cybershield253
@@ -6,3 +6,12 @@ services:
     plan: free
     healthCheckPath: /health
     autoDeploy: true
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL          # base Neon : sans elle, les articles sont effaces a chaque deploiement
+        sync: false
+      - key: ADMIN_UTILISATEUR
+        sync: false
+      - key: ADMIN_MOT_DE_PASSE    # 12 caracteres au minimum
+        sync: false

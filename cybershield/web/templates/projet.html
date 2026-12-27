@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titre %}{{ projet.titre }} – Cyber Shield 253{% endblock %}{% block og %}{{ projet.titre }}{% endblock %}{% block description %}{{ projet.resume }}{% endblock %}
+{% block contenu %}<main id="contenu">
+{% if not projet.visible %}<p class="brouillon">Aperçu : cette page n'est pas en ligne, vous seul la voyez.</p>{% endif %}
+<div class="tete dark grille"><div class="w art"><h1>{{ projet.titre }}</h1><p>{{ projet.resume }}</p><p><span class="etat {{ projet.statut }}">{{ projet.get_statut_display }}</span></p>
+{% if projet.demo_url or projet.code_url %}<div class="acts" style="margin-top:28px">{% if projet.demo_url %}<a class="btn p" href="{{ projet.demo_url }}" rel="noopener">Ouvrir la démo</a>{% endif %}{% if projet.code_url %}<a class="btn" href="{{ projet.code_url }}" rel="noopener">Voir le code</a>{% endif %}</div>{% endif %}</div></div>
+<div class="w art court">{% if projet.image %}<figure><img src="{{ projet.image.get_absolute_url }}" width="{{ projet.image.largeur }}" height="{{ projet.image.hauteur }}" alt="{{ projet.image_alt }}"></figure>{% endif %}
+<div class="prose">{{ projet.html }}</div>{% if projet.outils %}<p class="outils">Outils : {{ projet.outils }}</p>{% endif %}<p class="source"><a href="{% url 'projets' %}">Tous les projets</a></p></div></main>{% endblock %}

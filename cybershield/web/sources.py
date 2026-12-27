@@ -85,7 +85,7 @@ def extract_zip(zip_path: Path, dest: Path) -> Path:
 def save_manifests(files, dest: Path) -> Path:
     saved = 0
     for storage in files:
-        name = Path(storage.filename or "").name
+        name = Path(storage.name or "").name
         lower = name.lower()
         if lower in ALLOWED_MANIFESTS:
             target = lower if lower != "pipfile.lock" else "Pipfile.lock"
@@ -93,7 +93,8 @@ def save_manifests(files, dest: Path) -> Path:
             target = f"requirements-{saved + 1}.txt"     # nom normalise, quel que soit le nom envoye
         else:
             continue
-        storage.save(dest / target)
+        with open(dest / target, "wb") as sortie:
+            shutil.copyfileobj(storage, sortie)
         saved += 1
     if not saved:
         raise SourceError("Aucun fichier de dépendances reconnu (requirements.txt, package-lock.json, "

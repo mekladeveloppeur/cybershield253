@@ -22,5 +22,7 @@ USER cybershield
 EXPOSE 8080
 HEALTHCHECK --interval=60s --timeout=5s CMD python -c "import urllib.request,os; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health')"
 
-# 1 processus (les rapports sont gardes en memoire), plusieurs fils d'execution
-CMD gunicorn --workers 1 --threads 8 --timeout 180 --bind 0.0.0.0:${PORT} cybershield.web.app:app
+# prepare la base, cree l'administrateur la premiere fois, puis demarre
+# 1 processus (rapports et limites sont gardes en memoire), plusieurs fils d'execution
+CMD cybershield-web migrate --noinput && cybershield-web creer_admin && \
+    exec gunicorn --workers 1 --threads 8 --timeout 180 --bind 0.0.0.0:${PORT} cybershield.web.wsgi:application
