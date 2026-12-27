@@ -116,6 +116,7 @@ class Article(Base):
     categorie = models.CharField("catégorie", max_length=10, choices=Categorie.choices, default=Categorie.VEILLE)
     source_nom = models.CharField("source", max_length=80, blank=True)
     source_url = models.URLField("lien de la source", max_length=400, blank=True)
+    code_url = models.URLField("lien GitHub", max_length=300, blank=True, help_text="Le projet dont parle l'article.")
     a_la_une = models.BooleanField("à la une", default=False)
 
     class Meta:
@@ -149,3 +150,27 @@ class Projet(Base):
     @property
     def liste_outils(self):
         return [o.strip() for o in self.outils.split(",") if o.strip()]
+
+
+class Membre(models.Model):
+    """Presentation publique de l'equipe. Ce n'est pas un compte de connexion."""
+    nom = models.CharField("nom ou pseudo", max_length=80, help_text="Avec l'accord de la personne.")
+    role = models.CharField("rôle", max_length=80, help_text="Exemple : SOC niveau 1")
+    presentation = models.TextField("présentation", max_length=240, blank=True)
+    github_url = models.URLField("GitHub", blank=True)
+    linkedin_url = models.URLField("LinkedIn", blank=True)
+    publie = models.BooleanField("visible sur le site", default=False)
+    ordre = models.PositiveSmallIntegerField("ordre", default=100)
+
+    class Meta:
+        verbose_name = "membre de l'équipe"
+        verbose_name_plural = "membres de l'équipe"
+        ordering = ["ordre", "nom"]
+
+    def __str__(self):
+        return self.nom
+
+    @property
+    def initiales(self) -> str:
+        mots = self.nom.replace("_", " ").split()
+        return "".join(m[0] for m in (mots[:1] + mots[-1:] if len(mots) > 1 else mots)).upper()

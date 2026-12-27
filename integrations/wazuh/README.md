@@ -50,7 +50,7 @@ sudo NIVEAU=10 bash integrations/wazuh/relier_console.sh   # seulement les plus 
 sudo bash integrations/wazuh/relier_console.sh --retirer   # enlever le lien
 ```
 
-Le script demande le jeton de la source créée dans `/gestion/`. Le journal brut (`full_log`) n'est jamais envoyé.
+Le script demande le jeton de la source créée dans l'administration. Le journal brut (`full_log`) n'est jamais envoyé.
 
 ### Essai réel
 

@@ -1,4 +1,4 @@
 <ul class="prs">{% for p in projets %}
-<li><div><h3><a href="{{ p.get_absolute_url }}">{{ p.titre }}</a></h3><span class="etat {{ p.statut }}">{{ p.get_statut_display }}</span></div>
-<div><p>{{ p.resume }}</p>{% if p.outils %}<p class="outils">{{ p.outils }}</p>{% endif %}
-<div class="liens">{% if p.demo_url %}<a href="{{ p.demo_url }}" rel="noopener">Ouvrir la démo</a>{% endif %}{% if p.code_url %}<a href="{{ p.code_url }}" rel="noopener">Voir le code</a>{% endif %}</div></div></li>{% endfor %}</ul>
+<li>{% if p.image %}<a class="photo" href="{{ p.get_absolute_url }}" tabindex="-1" aria-hidden="true"><img src="{{ p.image.get_absolute_url }}" width="{{ p.image.largeur }}" height="{{ p.image.hauteur }}" alt="" loading="lazy"></a>{% endif %}
+<div><h3><a href="{{ p.get_absolute_url }}">{{ p.titre }}</a></h3><span class="etat {{ p.statut }}">{{ p.get_statut_display }}</span><p>{{ p.resume }}</p>{% if p.outils %}<p class="outils">{{ p.outils }}</p>{% endif %}
+<div class="liens"><a href="{{ p.get_absolute_url }}">Voir les détails</a>{% if p.demo_url %}<a href="{{ p.demo_url }}">Essayer</a>{% endif %}{% if p.code_url %}<a href="{{ p.code_url }}" target="_blank" rel="noopener">Projet sur GitHub</a>{% endif %}</div></div></li>{% endfor %}</ul>

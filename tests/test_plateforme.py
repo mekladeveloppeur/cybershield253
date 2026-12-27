@@ -81,7 +81,7 @@ def envoyer(jeton, donnees, **entetes):
 # --------------------------------------------------------------- contenu
 
 def test_pages_publiques(client):
-    for page in ("/", "/actualites/", "/projets/", "/audit/", "/soc/", "/cartes", "/actualites/flux.xml",
+    for page in ("/", "/actualites/", "/projets/", "/equipe/", "/audit/", "/soc/", "/cartes", "/actualites/flux.xml",
                  *(a.get_absolute_url() for a in Article.objects.all()), *(p.get_absolute_url() for p in Projet.objects.all())):
         reponse = client.get(page)
         assert reponse.status_code == 200, page
@@ -93,6 +93,23 @@ def test_pages_publiques(client):
 
 def test_projets_de_depart():
     assert list(Projet.objects.values_list("slug", flat=True)) == ["audit-de-projet-logiciel", "protection-des-donnees-de-carte"]
+
+
+def test_cartes_contact_et_liens_retires(client):
+    from cybershield.web.contenu.models import Membre
+    Membre.objects.create(nom="Membre Cache", role="Pentest")
+    accueil = client.get("/").content.decode()
+    assert accueil.count('class="carte') == 3 and "Projet sur GitHub" in accueil and "/images/" in accueil
+    for page in ("/", "/actualites/", "/projets/", "/equipe/", "/soc/", "/audit/", "/cartes"):
+        html = client.get(page).content.decode()
+        assert html.count('href="https://wa.me/mekla_boy"') == 3 + (page == "/"), page
+        assert "Conçu à Djibouti par l'équipe Cyber Shield 253." in html, page
+        assert not any(m in html for m in ("cyberpcmekla", "flux.xml", "Administration", "version 0.")), page
+    equipe = client.get("/equipe/").content.decode()
+    assert "Chef d&#x27;équipe" in equipe and "Membre Cache" not in equipe
+    Article.objects.create(titre="Sans photo", resume="r", categorie="alerte", publie=True)
+    assert "couvertures/alerte.svg" in client.get("/actualites/").content.decode()
+    assert client.get("/static/couvertures/alerte.svg").status_code == 200
 
 
 def test_brouillon_et_date_future_invisibles(client):
@@ -145,7 +162,7 @@ def test_publier_avec_image(chef):
 def test_faux_fichier_image_refuse(chef, contenu):
     reponse = chef.post("/gestion/contenu/article/add/", formulaire(
         nouvelle_image=SimpleUploadedFile("p.png", contenu), image_alt="x"))
-    assert reponse.status_code == 200 and not Image.objects.exists()
+    assert reponse.status_code == 200 and Image.objects.count() == 4      # seulement les images de depart
 
 
 # ---------------------------------------------------------------- veille
@@ -253,14 +270,36 @@ def test_limites_de_reception():
 def test_console_privee(client):
     s, jeton = source()
     envoyer(jeton, WAZUH)
-    for page in ("/soc/alertes/", "/soc/alertes/dernier", Alerte.objects.get().get_absolute_url(), "/gestion/"):
-        reponse = client.get(page)
-        assert reponse.status_code == 302 and "/gestion/login/" in reponse.headers["Location"]
+    for page in ("/soc/alertes/", "/soc/alertes/dernier", Alerte.objects.get().get_absolute_url()):
+        assert client.get(page).status_code == 404
     User.objects.create_user("simple", "", MDP)      # un compte sans droit d'administration ne suffit pas
     client.login(username="simple", password=MDP)
-    assert client.get("/soc/alertes/").status_code == 302
+    assert client.get("/soc/alertes/").status_code == 404
     for page in ("/", "/soc/"):
         assert "sshd" not in client.get(page).content.decode()
+
+
+def test_adresse_secrete_de_l_administration():
+    """Avec ADMIN_CHEMIN, l'ancienne adresse disparait et aucune page publique ne montre la nouvelle."""
+    code = """
+import django; django.setup()
+from django.test import Client
+from django.test.utils import setup_test_environment; setup_test_environment()
+from django.core.management import call_command; call_command('migrate', verbosity=0)
+c = Client()
+for p in ('/', '/soc/', '/soc/alertes/', '/audit/', '/actualites/', '/projets/', '/cartes', '/health', '/gestion/', '/admin/', '/rien/'):
+    r = c.get(p); t = r.content.decode() + str(dict(r.headers))
+    assert 'espace-essai' not in t and '/gestion' not in t.replace('Not Found', ''), p
+    assert (r.status_code == 404) == (p in ('/soc/alertes/', '/gestion/', '/admin/', '/rien/')), (p, r.status_code)
+r = c.get('/espace-essai-42/login/'); assert r.status_code == 200 and 'noindex' in r.headers['X-Robots-Tag']
+print('bon')
+"""
+    env = {**os.environ, "DJANGO_SETTINGS_MODULE": "cybershield.web.settings", "PYTHONPATH": str(RACINE), "CYBERSHIELD_SQLITE": ":memory:"}
+    env.pop("DATABASE_URL", None)
+    fait = subprocess.run([sys.executable, "-c", code], env={**env, "ADMIN_CHEMIN": "/espace-essai-42/"}, capture_output=True, text=True)
+    assert fait.stdout.strip() == "bon", fait.stderr
+    mauvais = subprocess.run([sys.executable, "-c", code], env={**env, "ADMIN_CHEMIN": "actualites"}, capture_output=True, text=True)
+    assert "ADMIN_CHEMIN" in mauvais.stderr and mauvais.returncode
 
 
 def test_contenu_hostile_affiche_sans_danger(chef):

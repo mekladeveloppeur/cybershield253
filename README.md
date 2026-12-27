@@ -164,7 +164,7 @@ X-Frame-Options), rapports effacés après 24 h, conteneur exécuté sans privil
 
 ### Actualités, projets et console SOC
 
-Le site est une application Django : actualités et projets gérés dans `/gestion/`, alertes de Wazuh et de Splunk dans
+Le site est une application Django : actualités et projets gérés dans l'administration, alertes de Wazuh et de Splunk dans
 `/soc/alertes/`. Guide complet : [`docs/plateforme.md`](docs/plateforme.md).
 
 ### Déploiement 24h/24 (Docker)

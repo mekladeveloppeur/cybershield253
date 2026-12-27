@@ -30,6 +30,8 @@ class EntetesMiddleware:
         else:
             policy = CSP.format(script="'self'")
         response.headers.setdefault("Content-Security-Policy", policy)
+        if request.path.startswith((f"/{settings.ADMIN_CHEMIN}/", "/soc/alertes/")):
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"      # jamais dans Google
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         return response
 

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block titre %}{{ alerte.titre }} – Cyber Shield 253{% endblock %}
-{% block contenu %}<main id="contenu" class="console dark"><div class="w"><p style="margin-bottom:18px"><a href="{% url 'alertes' %}">Retour aux alertes</a></p>
+{% block contact %}{% endblock %}{% block contenu %}<main id="contenu" class="console dark"><div class="w"><p style="margin-bottom:18px"><a href="{% url 'alertes' %}">Retour aux alertes</a></p>
 <h1>{{ alerte.titre }}</h1><div class="deux" style="margin-top:12px"><div>
 <dl class="fiche"><div><dt>Gravité</dt><dd class="g {{ alerte.niveau }}">{{ alerte.get_gravite_display }}</dd></div><div><dt>Source</dt><dd>{{ alerte.source.nom }} ({{ alerte.source.get_type_display }})</dd></div>
 {% if alerte.regle %}<div><dt>Règle</dt><dd>{{ alerte.regle }}</dd></div>{% endif %}{% if alerte.machine %}<div><dt>Machine</dt><dd>{{ alerte.machine }}</dd></div>{% endif %}{% if alerte.mitre %}<div><dt>MITRE ATT&amp;CK</dt><dd>{{ alerte.mitre }}</dd></div>{% endif %}

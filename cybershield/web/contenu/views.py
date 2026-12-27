@@ -3,14 +3,14 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_safe
 
-from .models import Article, Image, Projet
+from .models import Article, Image, Membre, Projet
 
 
 @require_safe
 def accueil(request):
     articles = list(Article.objects.en_ligne().select_related("image").order_by("-a_la_une", "-date")[:4])
     return render(request, "accueil.html", {"une": articles[0] if articles else None, "articles": articles[1:],
-                                            "projets": Projet.objects.en_ligne()[:4]})
+                                            "projets": Projet.objects.en_ligne().select_related("image")[:4]})
 
 
 @require_safe
@@ -36,7 +36,7 @@ def _element(request, modele, slug):
 @require_safe
 def article(request, slug):
     element = _element(request, Article, slug)
-    autres = Article.objects.en_ligne().exclude(pk=element.pk)[:3]
+    autres = Article.objects.en_ligne().exclude(pk=element.pk).select_related("image")[:3]
     return render(request, "article.html", {"article": element, "autres": autres})
 
 
@@ -48,6 +48,11 @@ def projets(request):
 @require_safe
 def projet(request, slug):
     return render(request, "projet.html", {"projet": _element(request, Projet, slug)})
+
+
+@require_safe
+def equipe(request):
+    return render(request, "equipe.html", {"membres": Membre.objects.filter(publie=True)})
 
 
 @require_safe
