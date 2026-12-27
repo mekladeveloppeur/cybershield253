@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load static %}
 {% block titre %}Alertes – Cyber Shield 253{% endblock %}
-{% block contenu %}<main id="contenu" class="console dark"><div class="w">
+{% block contact %}{% endblock %}{% block contenu %}<main id="contenu" class="console dark"><div class="w">
 {% if base_temporaire %}<p class="avis jaune">La base est temporaire : tout sera effacé au prochain déploiement. Ajoutez DATABASE_URL dans Render.</p>{% endif %}
 <p class="avis" id="nouveau" data-dernier="{{ dernier }}" data-adresse="{% url 'alertes_dernier' %}" role="status" hidden>De nouvelles alertes sont arrivées. <a href="{% url 'alertes' %}">Les afficher</a></p>
 <div class="entre" style="margin:0"><h1>Alertes</h1><span id="etat">Vérification toutes les 20 secondes</span></div>

@@ -1,12 +1,12 @@
+import functools
 import json
 import random
 from datetime import timedelta
 
-from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Count
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
@@ -19,6 +19,16 @@ from .models import Alerte, Source
 TAILLE_MAX = 256 * 1024
 par_source = Limite(120, 60)
 mauvais_jetons = Limite(20, 15 * 60)
+
+
+def equipe_seulement(vue):
+    """Pour un visiteur, la console n'existe pas : une redirection montrerait l'adresse de l'administration."""
+    @functools.wraps(vue)
+    def controle(request, *args, **kwargs):
+        if not (request.user.is_active and request.user.is_staff):
+            raise Http404
+        return vue(request, *args, **kwargs)
+    return controle
 
 
 @require_safe
@@ -69,7 +79,7 @@ def reception(request, jeton=""):
 
 # ------------------------------------------------ tableau de bord prive
 
-@staff_member_required
+@equipe_seulement
 @require_safe
 def tableau(request):
     depuis = timezone.now() - timedelta(hours=24)
@@ -92,13 +102,13 @@ def tableau(request):
         "dernier": Alerte.objects.values_list("pk", flat=True).order_by("-pk").first() or 0})
 
 
-@staff_member_required
+@equipe_seulement
 @require_safe
 def dernier(request):
     return JsonResponse({"dernier": Alerte.objects.values_list("pk", flat=True).order_by("-pk").first() or 0})
 
 
-@staff_member_required
+@equipe_seulement
 @require_http_methods(["GET", "HEAD", "POST"])
 def detail(request, pk):
     alerte = get_object_or_404(Alerte.objects.select_related("source", "traitee_par"), pk=pk)

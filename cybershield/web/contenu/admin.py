@@ -5,7 +5,7 @@ from django.shortcuts import redirect
 from django.urls import path
 from django.utils.html import format_html
 
-from .models import Article, Image, Projet
+from .models import Article, Image, Membre, Projet
 from .veille import importer
 
 
@@ -71,7 +71,7 @@ class ArticleAdmin(ContenuAdmin):
     fieldsets = [
         (None, {"fields": ["titre", "categorie", "resume", "texte"]}),
         ("Publication", {"fields": ["publie", "date", "a_la_une"]}),
-        ("Source", {"fields": ["source_nom", "source_url"]}),
+        ("Liens", {"fields": ["code_url", "source_nom", "source_url"]}),
         ("Image", {"fields": ["nouvelle_image", "image_alt", "apercu_image", "retirer_image"]}),
         ("Adresse de la page", {"fields": ["slug"], "classes": ["collapse"]}),
     ]
@@ -105,3 +105,9 @@ class ProjetAdmin(ContenuAdmin):
         ("Image", {"fields": ["nouvelle_image", "image_alt", "apercu_image", "retirer_image"]}),
         ("Adresse de la page", {"fields": ["slug"], "classes": ["collapse"]}),
     ]
+
+
+@admin.register(Membre)
+class MembreAdmin(admin.ModelAdmin):
+    list_display = ["nom", "role", "ordre", "publie"]
+    list_editable = ["ordre", "publie"]

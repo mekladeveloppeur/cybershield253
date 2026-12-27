@@ -4,15 +4,17 @@ Cyber Shield 253 - configuration Django.
 Variables d'environnement (voir docs/plateforme.md) :
   DATABASE_URL       base PostgreSQL permanente (Neon, Render...). Sans elle : SQLite local.
   DJANGO_SECRET_KEY  cle secrete des sessions
-  ADMIN_CHEMIN       adresse de l'administration (defaut : gestion)
+  ADMIN_CHEMIN       adresse secrete de l'administration (defaut : gestion)
 """
 
 import os
+import re
 import secrets
 import sys
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = BASE_DIR.parents[1]
@@ -32,7 +34,11 @@ if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
 ALLOWED_HOSTS = HOSTS + ["localhost", "127.0.0.1", "[::1]"]
 CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in HOSTS]
 
-ADMIN_CHEMIN = os.environ.get("ADMIN_CHEMIN", "gestion").strip("/") or "gestion"
+# Adresse secrete de l'administration : elle n'est ecrite sur aucune page publique.
+ADMIN_CHEMIN = os.environ.get("ADMIN_CHEMIN", "").strip().strip("/") or "gestion"
+if not re.fullmatch(r"[A-Za-z0-9_-]{4,80}", ADMIN_CHEMIN) or ADMIN_CHEMIN in {"actualites", "projets", "equipe", "images", "audit",
+                                                                                "static", "rapport", "scan", "demo", "cartes", "health"}:
+    raise ImproperlyConfigured("ADMIN_CHEMIN : lettres, chiffres et tirets seulement, 4 caracteres au minimum.")
 
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
@@ -82,6 +88,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 LOGIN_URL = "admin:login"
 OTP_TOTP_ISSUER = "Cyber Shield 253"
+
+WHATSAPP = os.environ.get("WHATSAPP", "mekla_boy").strip().lstrip("@")     # nom d'utilisateur WhatsApp de l'equipe
 
 LANGUAGE_CODE, TIME_ZONE, USE_TZ, USE_I18N = "fr", "Africa/Djibouti", True, True
 STATIC_URL = "/static/"

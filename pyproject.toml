@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cybershield253"
-version = "0.7.0"
+version = "0.8.1"
 description = "Cyber Shield 253 - plateforme souveraine d'audit de sécurité : module Supply Chain Audit (CVE, secrets, SBOM CycloneDX)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -29,7 +29,8 @@ cybershield-web = "cybershield.web.app:main"
 include = ["cybershield*"]
 
 [tool.setuptools.package-data]
-"cybershield.web" = ["templates/*.html", "templates/admin/*.html", "static/*.js", "static/*.css", "static/fonts/*"]
+"cybershield.web" = ["templates/*.html", "templates/admin/*.html", "static/*.js", "static/*.css", "static/fonts/*", "static/couvertures/*.svg"]
+"cybershield.web.contenu" = ["images/*.webp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

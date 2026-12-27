@@ -11,27 +11,29 @@
 | `DJANGO_SECRET_KEY` | bouton **Generate** |
 | `ADMIN_UTILISATEUR` | votre identifiant |
 | `ADMIN_MOT_DE_PASSE` | 12 caractères au minimum, utilisé nulle part ailleurs |
+| `ADMIN_CHEMIN` | adresse secrète de l'administration, par exemple le résultat de `echo "espace-$(openssl rand -hex 8)"` |
 
-3. Déployez. Quand `/health` répond `"base": "permanente"`, connectez-vous sur `/gestion/`.
+3. Déployez. Quand `/health` répond `"base": "permanente"`, connectez-vous sur
+   `https://votre-site/ADMIN_CHEMIN/`. Gardez cette adresse dans vos favoris : elle n'est écrite nulle part sur le site.
    La première fois, le site affiche un code QR : scannez-le avec Aegis ou Google Authenticator, puis gardez les 10 codes
    de secours. Faites-le tout de suite après la mise en ligne.
 4. Supprimez `ADMIN_MOT_DE_PASSE` de Render : le compte existe déjà.
 
 Sans `DATABASE_URL`, le site marche mais **tout ce que vous écrivez est effacé à chaque déploiement**.
 
-Réglages facultatifs : `ADMIN_CHEMIN` (autre adresse que `gestion`), `ALERTES_JOURS` (30), `ALERTES_MAX` (5000),
+Réglages facultatifs : `ALERTES_JOURS` (30), `ALERTES_MAX` (5000),
 `DJANGO_HOSTS` (nom de domaine personnel).
 
 ## Publier une actualité
 
-`/gestion/` → **Actualités → Ajouter**. Écrivez, cochez **publié**, enregistrez. Une date future programme la publication.
+Administration → **Actualités → Ajouter**. Écrivez, cochez **publié**, enregistrez. Une date future programme la publication.
 
 **Chercher les nouveautés** lit les alertes du CERT-FR et les failles exploitées de la CISA (30 derniers jours) et
 prépare des brouillons. Seuls le titre et le lien sont repris : le résumé et l'analyse sont à écrire.
 
 ## Ajouter un projet
 
-`/gestion/` → **Projets → Ajouter**. L'état peut être Idée, En construction ou Disponible.
+Administration → **Projets → Ajouter**. L'état peut être Idée, En construction ou Disponible.
 
 ## Recevoir de vraies alertes
 

@@ -3,7 +3,7 @@
 {% block contenu %}<main id="contenu">
 <div class="tete dark grille"><div class="w"><h1>Actualités</h1><p>Alertes, veille, guides et avancement des projets.</p></div></div>
 <div class="w court"><div class="filtres"><a href="{% url 'actualites' %}"{% if not choix %} aria-current="true"{% endif %}>Tout</a>{% for v, l in categories %}<a href="?categorie={{ v }}"{% if v == choix %} aria-current="true"{% endif %}>{{ l }}</a>{% endfor %}</div>
-{% if page.object_list %}<ul class="liste">{% for a in page %}<li>{% include "meta.html" %}<div><h2 style="font-size:1.5rem"><a href="{{ a.get_absolute_url }}" style="color:inherit;text-decoration:none">{{ a.titre }}</a></h2><p>{{ a.resume }}</p></div></li>{% endfor %}</ul>
+{% if page.object_list %}<h2 class="cache">Articles</h2><ul class="cartes">{% for a in page %}{% include "carte.html" %}{% endfor %}</ul>
 {% else %}<p class="vide">Rien dans cette catégorie pour l'instant.</p>{% endif %}
 {% if page.has_other_pages %}<div class="pages">{% if page.has_previous %}<a href="?categorie={{ choix }}&amp;page={{ page.previous_page_number }}">Plus récentes</a>{% endif %}<span>Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?categorie={{ choix }}&amp;page={{ page.next_page_number }}">Plus anciennes</a>{% endif %}</div>{% endif %}
 </div></main>{% endblock %}

@@ -22,6 +22,7 @@ urlpatterns = [
     path("actualites/<slug:slug>/", contenu.article, name="article"),
     path("projets/", contenu.projets, name="projets"),
     path("projets/<slug:slug>/", contenu.projet, name="projet"),
+    path("equipe/", contenu.equipe, name="equipe"),
     path("images/<int:pk>.webp", contenu.image, name="image"),
 
     path("audit/", audit.page, name="audit"),
