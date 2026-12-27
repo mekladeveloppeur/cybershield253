@@ -9,8 +9,11 @@ import hashlib
 import hmac
 import logging
 import re
+import threading
 from datetime import timedelta
+from urllib.parse import urlsplit
 
+import requests
 from django.conf import settings
 from django.db import transaction
 from django.db.models import F
@@ -38,6 +41,29 @@ def empreinte(request, jour) -> str:
     return hmac.new(settings.SECRET_KEY.encode(), texte.encode(), hashlib.sha256).hexdigest()[:32]
 
 
+def details(request, page: str, visiteurs: int) -> dict:
+    """Ce que l'alerte contient : jamais l'adresse IP ni le navigateur exact."""
+    origine = (urlsplit(request.headers.get("Referer", "")).hostname or "")[:80]
+    mobile = re.search(r"mobi|android|iphone|ipad", request.headers.get("User-Agent", ""), re.I)
+    return {"jeton": settings.VISITES_JETON, "visiteurs": visiteurs, "page": page,
+            "appareil": "téléphone" if mobile else "ordinateur",
+            "origine": "" if origine == request.get_host().split(":")[0] else origine}
+
+
+def envoyer(donnees: dict) -> None:
+    try:        # Google repond par une redirection une fois le script execute
+        code = requests.post(settings.VISITES_ALERTE, json=donnees, timeout=30, allow_redirects=False).status_code
+        if code not in (200, 302):
+            journal.warning("alerte de visite refusee par Google : %s", code)
+    except requests.RequestException as erreur:
+        journal.warning("alerte de visite non envoyee : %s", type(erreur).__name__)     # sans l'adresse du script
+
+
+def prevenir(donnees: dict) -> None:
+    if len(settings.VISITES_JETON) >= 20 and settings.VISITES_ALERTE.startswith("https://script.google.com/"):
+        threading.Thread(target=envoyer, args=(donnees,), daemon=True).start()          # le visiteur n'attend pas
+
+
 def compter(request) -> None:
     jour = timezone.localdate()
     page = "/rapport/" if request.resolver_match.url_name == "rapport" else request.path[:200]   # pas d'adresse privee
@@ -51,6 +77,8 @@ def compter(request) -> None:
             Passage.objects.filter(jour__lt=jour - timedelta(days=1)).delete()
             Page.objects.filter(jour__lt=jour - timedelta(days=90)).delete()
             Connexion.objects.filter(jour__lt=jour - timedelta(days=90)).delete()
+    if nouveau:
+        prevenir(details(request, page, Jour.objects.get(jour=jour).visiteurs))
 
 
 class VisitesMiddleware:

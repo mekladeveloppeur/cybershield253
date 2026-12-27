@@ -17,5 +17,7 @@ services:
         sync: false
       - key: VISITES_JETON         # rapport quotidien des visites
         sync: false
+      - key: VISITES_ALERTE        # script Google : alerte a chaque nouveau visiteur
+        sync: false
       - key: ADMIN_CHEMIN          # adresse secrete de l'administration
         sync: false
