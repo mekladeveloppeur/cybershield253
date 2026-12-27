@@ -94,6 +94,7 @@ OTP_TOTP_ISSUER = "Cyber Shield 253"
 
 WHATSAPP = os.environ.get("WHATSAPP", "mekla_boy").strip().lstrip("@")     # nom d'utilisateur WhatsApp de l'equipe
 VISITES_JETON = os.environ.get("VISITES_JETON", "").strip()                # lecture du rapport quotidien des visites
+VISITES_ALERTE = os.environ.get("VISITES_ALERTE", "").strip()              # script Google prevenu a chaque nouveau visiteur
 
 LANGUAGE_CODE, TIME_ZONE, USE_TZ, USE_I18N = "fr", "Africa/Djibouti", True, True
 STATIC_URL = "/static/"

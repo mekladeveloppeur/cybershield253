@@ -106,6 +106,29 @@ def test_membres_connectes(settings):
     assert lire(suite="?jour=aujourdhui").json()["equipe"][0]["membre"] == "chef"
 
 
+def test_alerte_immediate(settings, monkeypatch):
+    recus = []
+    monkeypatch.setattr(compteur.threading, "Thread", lambda target, args, daemon: type("T", (), {"start": lambda s: target(*args)})())
+    monkeypatch.setattr(compteur.requests, "post", lambda url, json, **k: recus.append((url, json, k)) or type("R", (), {"status_code": 302}))
+    settings.VISITES_JETON = JETON
+    voir()                                               # pas d'adresse : pas d'alerte
+    settings.VISITES_ALERTE = "https://exemple.com/x"
+    voir(ip="198.51.100.20")                             # autre site que Google : refuse
+    assert not recus
+    settings.VISITES_ALERTE = "https://script.google.com/macros/s/abc/exec"
+    for _ in range(3):
+        voir("/projets/", ua=IPHONE, Referer="https://www.linkedin.com/feed/?secret=1")
+    voir(ip="198.51.100.9", Referer="http://testserver/")
+    (url, un, k), (_, deux, _) = recus
+    assert un == {"jeton": JETON, "visiteurs": 3, "page": "/projets/", "appareil": "téléphone", "origine": "www.linkedin.com"}
+    assert deux["origine"] == "" and deux["appareil"] == "ordinateur" and k["allow_redirects"] is False
+
+    def panne(*a, **k):
+        raise compteur.requests.ConnectionError("https://script.google.com/macros/s/abc/exec")
+    monkeypatch.setattr(compteur.requests, "post", panne)
+    assert voir(ip="198.51.100.10").status_code == 200
+
+
 def test_jour_de_djibouti(monkeypatch):
     monkeypatch.setattr(timezone, "now", lambda: datetime(2026, 12, 31, 21, 30, tzinfo=tz.utc))    # 00 h 30 a Djibouti
     voir()
@@ -119,21 +142,27 @@ def test_script_google():
     donnees = {"jour": "26/12/2026", "visiteurs": 12, "pages": 40, "veille": {"visiteurs": 9, "pages": 20}, "semaine": {"visites": 21, "pages": 60},
                "pages_vues": [{"page": "/", "vues": 30}], "equipe": [{"membre": "chef", "heure": "09:12"}]}
     faux = """
-const S={mails:[],urls:[],pauses:0,prog:[]};let suite=[];
+let heure=1e12;Date.now=()=>heure;const M={};const S={rep:[],mails:[],urls:[],pauses:0,prog:[]};let suite=[];
 const chaine=n=>new Proxy({},{get:(_,p)=>(...a)=>{S.prog.push([p,...a]);return chaine()}});
 globalThis.ScriptApp={getProjectTriggers:()=>[],newTrigger:n=>{S.prog.push(n);return chaine()}};
+globalThis.ContentService={createTextOutput:t=>t};globalThis.LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})};
+globalThis.PropertiesService={getScriptProperties:()=>({getProperty:k=>M[k]??null,setProperty:(k,v)=>{M[k]=v}})};
 globalThis.Utilities={sleep:()=>S.pauses++};
 globalThis.MailApp={sendEmail:(...a)=>S.mails.push(a.length>1?{subject:a[1],body:a[2]}:a[0])};
 globalThis.UrlFetchApp={fetch:u=>{S.urls.push(u);if(u.includes("callmebot"))return{getResponseCode:()=>200};const c=suite.shift()??200;
  if(c==="panne")throw new Error("delai");return{getResponseCode:()=>c,getContentText:()=>JSON.stringify(D)}}};
 """
     fin = """
-suite=[503,"panne"];installer();suite=[401];rapportDuMatin();suite=[503,503,503,503];rapportDuMatin();rapportDuMatin();console.log(JSON.stringify(S));"""
+suite=[503,"panne"];installer();suite=[401];rapportDuMatin();suite=[503,503,503,503];rapportDuMatin();rapportDuMatin();
+const p=o=>S.rep.push(doPost({postData:{contents:typeof o=="string"?o:JSON.stringify(o)}}));const v={jeton:JETON,visiteurs:4,page:"/",appareil:"ordinateur",origine:""};
+p("{");p("null");p({...v,jeton:"faux"});p(v);p(v);heure+=16*60000;p(v);console.log(JSON.stringify(S));"""
     s = json.loads(subprocess.run(["node", "-e", f"const D={json.dumps(donnees)};{faux}{code}{fin}"], capture_output=True, text=True, check=True).stdout)
-    essai, refuse, muet, matin = s["mails"]
+    assert s["rep"] == ["illisible", "refuse", "refuse", "ok", "pause", "ok"]
+    essai, refuse, muet, matin, alerte, _ = s["mails"]
+    assert "nouveau visiteur (4 aujourd'hui)" in alerte["subject"] and "lien direct" in alerte["body"]
     assert essai["subject"] == "Cyber Shield 253 : Essai : 12 visiteurs le 26/12/2026" and "+3 par rapport" in essai["body"]
     assert "chef à 09:12" in essai["body"] and "/ : 30" in essai["body"]
     assert "Jeton refusé" in refuse["body"] and "ne répond pas" in muet["body"] and "Essai" not in matin["subject"]
     assert ["inTimezone", "Africa/Djibouti"] in s["prog"] and s["pauses"] == 5
     whatsapp = [u for u in s["urls"] if "callmebot" in u]
-    assert len(whatsapp) == 2 and "chef" not in whatsapp[0]
+    assert len(whatsapp) == 4 and "chef" not in whatsapp[0]

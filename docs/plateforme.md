@@ -48,7 +48,11 @@ alertes contiennent des noms de machines et des adresses IP, et seront hébergé
 
 1. Créez un jeton avec `openssl rand -hex 24`, puis ajoutez-le dans Render sous le nom `VISITES_JETON`.
 2. Ouvrez https://script.google.com, créez un projet et collez `integrations/rapport-visites/rapport-visites.gs`.
-3. Remplissez les premières lignes avec le même jeton, puis lancez la fonction `installer`.
+3. Remplissez les premières lignes avec le même jeton et votre adresse e-mail, puis lancez la fonction `installer`.
+
+Pour être prévenu dès qu'un nouveau visiteur arrive : dans le script, **Déployer → Nouveau déploiement → Application Web**,
+exécuter en tant que vous, accès **Tout le monde**. Copiez l'adresse obtenue dans Render sous le nom `VISITES_ALERTE`.
+Une alerte part au maximum toutes les 15 minutes. Elle donne la page, le type d'appareil et le site d'origine, jamais l'identité.
 
 Le script Google lit `/api/visites/` et envoie l'e-mail depuis votre compte, car Render gratuit bloque l'envoi d'e-mails.
 WhatsApp est facultatif et passe par CallMeBot, un service externe : seuls les totaux lui sont envoyés.
