@@ -380,7 +380,8 @@ def test_double_auth_du_debut_a_la_fin(client):
     assert "<svg" in page.content.decode() and not appareil.confirmed and "no-store" in page.headers["Cache-Control"]
     assert "refusé" in client.post(DOUBLE, {"code": "000000" if code_de(appareil) != "000000" else "111111"}).content.decode()
     TOTPDevice.objects.update(throttling_failure_count=0, throttling_failure_timestamp=None)
-    fini = client.post(DOUBLE, {"code": code_de(appareil)}).content.decode()
+    utilise = code_de(appareil)
+    fini = client.post(DOUBLE, {"code": utilise}).content.decode()
     secours = list(StaticToken.objects.values_list("token", flat=True))
     assert len(secours) == 10 and all(c in fini for c in secours) and 'href="/soc/alertes/"' in fini
     assert client.get("/soc/alertes/").status_code == client.get("/gestion/").status_code == 200
@@ -393,7 +394,7 @@ def test_double_auth_du_debut_a_la_fin(client):
     assert autre.get("/gestion/").status_code == 302
     page = autre.get(DOUBLE).content.decode()
     assert "Entrez votre code" in page and "Code QR" not in page
-    assert "refusé" in autre.post(DOUBLE, {"code": code_de(appareil)}).content.decode()       # code deja utilise
+    assert "refusé" in autre.post(DOUBLE, {"code": utilise}).content.decode()       # code deja utilise
     TOTPDevice.objects.update(throttling_failure_count=0, throttling_failure_timestamp=None)
     assert autre.post(DOUBLE, {"code": code_de(appareil, 1)}).status_code == 302
     assert autre.get("/gestion/").status_code == 200
