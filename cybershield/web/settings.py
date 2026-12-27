@@ -87,6 +87,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 LOGIN_URL = "admin:login"
+CSRF_FAILURE_VIEW = "cybershield.web.contenu.views.page_expiree"
 OTP_TOTP_ISSUER = "Cyber Shield 253"
 
 WHATSAPP = os.environ.get("WHATSAPP", "mekla_boy").strip().lstrip("@")     # nom d'utilisateur WhatsApp de l'equipe

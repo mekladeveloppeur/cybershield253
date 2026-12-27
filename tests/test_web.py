@@ -103,3 +103,66 @@ def test_any_requirements_name(visiteur):
     resp = visiteur.post("/scan", data={"mode": "files",
                                       "manifests": [SimpleUploadedFile("1-requirements-prod.txt", b"pyyaml==5.3.1\n")]})
     assert resp.status_code == 302
+
+
+def _member(name, link=False):
+    info = zipfile.ZipInfo(name)
+    if link:
+        info.create_system, info.external_attr = 3, 0o120777 << 16
+    return info
+
+
+def _locked() -> bytes:
+    raw = bytearray(_zip({"requirements.txt": "a==1"}))
+    raw[6] |= 1
+    raw[raw.find(b"PK\x01\x02") + 8] |= 1
+    return bytes(raw)
+
+
+@pytest.mark.parametrize("data, message", [
+    (_zip({"../../etc/x": "x"}), "chemin de fichier dangereux"), (_zip({"/etc/x": "x"}), "chemin de fichier dangereux"),
+    (_locked(), "protégée par un mot de passe"), (b"MZ" + b"x" * 500, "pas une archive ZIP valide"),
+    (_zip({"a.txt": "x" * 5000})[:-1].replace(b"x", b"y", 1)[:80], "pas une archive ZIP valide"),
+    (_zip({"a": "x", "a/b.txt": "y"}), "Archive illisible"), (_zip({"n" * 300: "x"}), "Archive illisible"),
+], ids=["remonte", "absolu", "mot-de-passe", "faux-zip", "coupe", "conflit", "nom-long"])
+def test_hostile_archives(visiteur, data, message):
+    """Une archive piegee donne toujours un message clair, jamais une erreur 500."""
+    resp = visiteur.post("/scan", {"mode": "zip", "archive": SimpleUploadedFile("x.zip", data)})
+    assert resp.status_code == 400 and message in resp.content.decode()
+
+
+def test_corrupted_member(visiteur):
+    raw = bytearray(_zip({"requirements.txt": "pyyaml==5.3.1\n" * 50}))
+    raw[60] ^= 0xFF
+    resp = visiteur.post("/scan", {"mode": "zip", "archive": SimpleUploadedFile("x.zip", bytes(raw))})
+    assert resp.status_code == 400 and "Archive illisible" in resp.content.decode()
+
+
+def test_symlink_is_not_followed(tmp_path):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr(_member("lien", True), "/etc/passwd")
+        z.writestr("a.txt", "x")
+    (tmp_path / "l.zip").write_bytes(buf.getvalue())
+    (tmp_path / "o").mkdir()
+    dossier = extract_zip(tmp_path / "l.zip", tmp_path / "o")
+    assert [p.name for p in dossier.iterdir()] == ["a.txt"]
+
+
+def test_old_tab_still_works(visiteur):
+    """Envoi depuis un onglet ouvert avant une mise a jour ou une connexion : pas d'erreur 403."""
+    from django.test import Client
+    strict = Client(enforce_csrf_checks=True)
+    resp = strict.post("/scan", {"mode": "zip", "archive": SimpleUploadedFile("p.zip", _zip({"requirements.txt": "pyyaml==5.3.1"}))})
+    assert resp.status_code == 302
+    expire = strict.post("/gestion/login/", {"username": "x", "password": "y"})
+    assert expire.status_code == 403 and "Cette page a expiré" in expire.content.decode()
+
+
+def test_zip_bomb(visiteur):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for i in range(4):
+            z.writestr(f"zero{i}.bin", bytes(40 * 1024 * 1024))
+    resp = visiteur.post("/scan", {"mode": "zip", "archive": SimpleUploadedFile("b.zip", buf.getvalue())})
+    assert resp.status_code == 400 and "trop volumineuse" in resp.content.decode()

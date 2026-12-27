@@ -63,7 +63,29 @@ class AuditResult:
         return counts
 
     @property
-    def score(self) -> int:
+    def verified(self) -> int:
+        """Dependances reellement comparees a la base de vulnerabilites : il faut une version exacte."""
+        return len(self.dependencies) - len(self.unpinned)
+
+    @property
+    def not_graded(self) -> str:
+        """Raison pour laquelle aucune note n'est donnee. Rien verifie ne veut pas dire sans danger."""
+        if self.checks.get("vulnerabilities") is False:
+            return "La base de vulnérabilités n'a pas répondu : les dépendances n'ont pas été vérifiées. Relancez l'audit."
+        if "vulnerabilities" not in self.checks:
+            return ""
+        if not self.dependencies:
+            return ("Aucun fichier de dépendances reconnu : seule la recherche de secrets a été faite. "
+                    "Ce résultat ne prouve pas que le projet est sûr.")
+        if not self.verified:
+            return ("Aucune version exacte n'est indiquée : les failles n'ont pas pu être cherchées. "
+                    "Ajoutez un fichier lock ou figez les versions avec ==.")
+        return ""
+
+    @property
+    def score(self) -> int | None:
+        if self.not_graded:
+            return None
         penalty = 0.0
         p = min(CAPS["vuln"], sum(PENALTIES["vuln"].get(v.severity, 3) for v in self.vulnerabilities))
         penalty += p
@@ -80,6 +102,8 @@ class AuditResult:
     @property
     def grade(self) -> str:
         s = self.score
+        if s is None:
+            return "?"
         return "A" if s >= 90 else "B" if s >= 75 else "C" if s >= 60 else "D" if s >= 40 else "F"
 
     @property
@@ -127,10 +151,12 @@ class AuditResult:
             "duration_s": self.duration_s,
             "score": self.score,
             "grade": self.grade,
+            "not_graded": self.not_graded,
             "max_severity": self.max_severity,
             "checks": self.checks,
             "summary": {
                 "dependencies": len(self.dependencies),
+                "verified": self.verified,
                 "vulnerabilities": self.count_by_severity(self.vulnerabilities),
                 "secrets": len(self.secrets),
                 "outdated": len(self.outdated),

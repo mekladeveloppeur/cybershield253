@@ -12,6 +12,7 @@ from django.conf import settings
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_safe
 
 from cybershield import __version__
@@ -76,6 +77,7 @@ def demo(request):
     return redirect("rapport", rid=recent)
 
 
+@csrf_exempt            # action publique, sans compte : un onglet ouvert depuis longtemps doit marcher
 @require_POST
 def scan(request):
     if int(request.headers.get("Content-Length") or 0) > settings.MAX_ENVOI:

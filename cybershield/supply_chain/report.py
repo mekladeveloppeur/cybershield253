@@ -19,7 +19,7 @@ from .audit import AuditResult
 
 SEV_COLORS = {"CRITIQUE": "#b91c1c", "ELEVEE": "#ea580c", "MOYENNE": "#ca8a04",
               "FAIBLE": "#2563eb", "INCONNUE": "#6b7280", "MAJEUR": "#ea580c", "MINEUR": "#6b7280"}
-GRADE_COLORS = {"A": "#15803d", "B": "#65a30d", "C": "#ca8a04", "D": "#ea580c", "F": "#b91c1c"}
+GRADE_COLORS = {"?": "#64748b", "A": "#15803d", "B": "#65a30d", "C": "#ca8a04", "D": "#ea580c", "F": "#b91c1c"}
 SEV_LABELS = {"CRITIQUE": "Critique", "ELEVEE": "Élevée", "MOYENNE": "Moyenne",
               "FAIBLE": "Faible", "INCONNUE": "Inconnue", "MAJEUR": "Majeur", "MINEUR": "Mineur"}
 
@@ -73,7 +73,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="card grade">
       <div class="muted">Note de sécurité</div>
       <div class="letter">{{ r.grade }}</div>
-      <div class="score">{{ r.score }} / 100</div>
+      <div class="score">{% if r.not_graded %}Note non attribuée{% else %}{{ r.score }} / 100{% endif %}</div>
     </div>
     <div class="card">
       <div class="kpis">
@@ -95,6 +95,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
   </div>
 
+  {% if r.not_graded %}<div class="warn">&#9888; {{ r.not_graded }}</div>
+  {% elif r.unpinned and r.checks.get('vulnerabilities') %}<div class="warn">&#9888; {{ r.unpinned|length }} dépendance(s) sur {{ r.dependencies|length }} sans version exacte : leurs failles n'ont pas été cherchées.</div>{% endif %}
   {% for e in blocking_errors %}<div class="warn">&#9888; {{ e }}</div>{% endfor %}
 
   <h2>Recommandations prioritaires</h2>
@@ -115,6 +117,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </tr>
     {% endfor %}
   </table>
+  {% elif r.checks.get('vulnerabilities') and not r.verified %}<p class="muted">Rien à comparer : aucune version exacte.</p>
   {% elif r.checks.get('vulnerabilities') %}<p class="ok">&#10003; Aucune vulnérabilité connue dans les dépendances analysées.</p>
   {% else %}<p class="muted">Vérification non effectuée.</p>{% endif %}
 
