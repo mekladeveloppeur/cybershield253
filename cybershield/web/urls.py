@@ -33,6 +33,8 @@ urlpatterns = [
     path("rapport/<str:rid>/json", audit.rapport_json, name="rapport_json"),
     path("rapport/<str:rid>/sbom", audit.rapport_sbom, name="rapport_sbom"),
     path("cartes", audit.cartes, name="cartes"),
+    path("imprimantes", audit.imprimantes, name="imprimantes"),
+    path("imprimantes/telecharger", audit.imprimantes_programme, name="imprimantes_programme"),
     path("health", audit.health, name="health"),
 
     path("soc/", soc.presentation, name="soc"),

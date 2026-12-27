@@ -7,6 +7,7 @@ Exemples :
   cybershield scan . --fail-on elevee        # pour la CI/CD : code retour 1 si constat >= elevee
   cybershield cartes /var/log/mon-appli      # numeros de carte et CVV oublies
   cybershield cartes-base postgresql://audit@serveur/boutique
+  cybershield imprimantes 192.168.1.0/24 --accord "Nom, fonction"
   cybershield surveiller-base /var/log/mysql/slow.log --etat /var/lib/cybershield/etat.json
 """
 
@@ -22,6 +23,9 @@ from cybershield.card_data import db_watch
 from cybershield.card_data.databases import DEFAULT_ROWS, DatabaseError, parse_url, scan_database
 from cybershield.card_data.report import append_events, write_reports as write_card_reports
 from cybershield.card_data.scanner import DEFAULT_MAX_MB, scan_cards
+from cybershield.printers.demo import fake_printer
+from cybershield.printers.report import write_reports as write_printer_reports
+from cybershield.printers.scanner import scan_printers
 from cybershield.supply_chain.audit import AuditOptions, run_audit
 from cybershield.supply_chain.report import write_reports
 
@@ -108,6 +112,16 @@ def build_parser() -> argparse.ArgumentParser:
                       help="sauvegarde prevue, a ne pas signaler (option repetable)")
     look.add_argument("--etat", metavar="FICHIER", help="retenir la position pour ne lire que la suite du journal")
     look.add_argument("--fail-on", choices=["critique", "elevee"], help="code retour 1 si une alerte atteint ce niveau")
+
+    prints = sub.add_parser("imprimantes", help="Trouver les imprimantes d'un reseau prive et noter leur configuration (lecture seule)")
+    prints.add_argument("cibles", nargs="*", help="adresses privees : 192.168.1.50 ou 192.168.1.0/24 (256 au maximum)")
+    prints.add_argument("--accord", default="", metavar="NOM", help="personne qui autorise le controle, ecrite dans le rapport (obligatoire)")
+    prints.add_argument("--mot-de-passe-change", action="store_true", help="vous avez verifie que les mots de passe d'usine ont ete changes")
+    prints.add_argument("--demo", action="store_true", help="essayer avec une fausse imprimante sur cet ordinateur")
+    prints.add_argument("--delai", type=float, default=1.5, metavar="SECONDES", help="attente maximale par service (defaut : 1.5)")
+    prints.add_argument("-o", "--output", default="cybershield-rapports", help="dossier des rapports")
+    prints.add_argument("--format", default="html,json,csv", help="formats separes par des virgules : html,json,csv")
+    prints.add_argument("--no-color", action="store_true", help="sortie sans couleurs")
     return parser
 
 
@@ -267,6 +281,36 @@ def cmd_watch_db(args) -> int:
     return 0
 
 
+def cmd_printers(args) -> int:
+    use_color = sys.stdout.isatty() and not args.no_color
+    try:
+        formats = card_formats(args)
+        if not 0.2 <= args.delai <= 10:
+            raise ValueError("--delai doit être entre 0.2 et 10")
+        if args.demo:
+            with fake_printer() as ports:
+                result = scan_printers(["127.0.0.1"], "démonstration, imprimante fictive", ports, args.delai)
+        elif not args.cibles:
+            raise ValueError("donnez une adresse, par exemple 192.168.1.0/24, ou utilisez --demo")
+        else:
+            print("  Contrôle en lecture seule, sans essayer de mot de passe ni imprimer...")
+            result = scan_printers(args.cibles, args.accord, None, args.delai, args.mot_de_passe_change)
+        written = write_printer_reports(result, args.output, formats)
+    except (OSError, ValueError) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 2
+    for p in result.printers:
+        print(f"\n  {color(p.grade, GRADE_COLORS[p.grade], use_color)}  {p.host:15} {p.model}")
+        for f in p.findings:
+            print(f"     {color(f'{LABELS[f.severity]:9}', COLORS[f.severity], use_color)} {f.title}")
+        for a in p.advisories:
+            print(f"     À VÉRIFIER {a[2]}")
+    print(f"\n  Adresses contrôlées : {result.hosts}   imprimantes : {len(result.printers)}")
+    for kind, path in written.items():
+        print(f"  Rapport {kind.upper():5} : {path}")
+    return 0
+
+
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "scan":
@@ -277,6 +321,8 @@ def main(argv=None) -> int:
         return cmd_cards_db(args)
     if args.command == "surveiller-base":
         return cmd_watch_db(args)
+    if args.command == "imprimantes":
+        return cmd_printers(args)
     return 0
 
 

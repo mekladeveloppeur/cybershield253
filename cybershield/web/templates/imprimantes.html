@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titre %}Contrôle des imprimantes – Cyber Shield 253{% endblock %}
+{% block description %}Un programme gratuit qui trouve les imprimantes de votre réseau, note leur configuration et dit quoi corriger.{% endblock %}
+{% block contenu %}<style>
+.imp h2{margin:56px 0 14px;font-size:1.8rem}.imp p,.imp li{max-width:75ch}.imp pre{margin:12px 0 6px;max-width:75ch;white-space:pre-wrap;overflow-wrap:anywhere}.imp .pas-a-pas{padding-left:1.3em;margin:0;list-style:decimal}.imp .pas-a-pas li{margin:0 0 26px;padding-left:8px}.imp .pas-a-pas h3{margin:0 0 6px}
+.imp .local{border-left:4px solid var(--green);padding:4px 0 4px 20px;margin:0}.imp .scroll{overflow-x:auto}.imp table{width:100%;border-collapse:collapse}.imp th,.imp td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}.imp th{color:var(--ink)}
+.imp .empreinte{font-size:.95rem;overflow-wrap:anywhere}.imp ul.puces{padding-left:1.2em;list-style:disc}.imp ul.puces li{margin:8px 0}
+</style>
+<main id="contenu"><div class="tete dark grille"><div class="w"><h1>Vos imprimantes sont-elles bien protégées ?</h1><p>Ce programme trouve les imprimantes de votre réseau, donne une note de A à F et dit quoi corriger.</p>
+<div class="acts" style="margin-top:28px"><a class="btn p" href="{% url 'imprimantes_programme' %}" download>Télécharger le programme</a></div></div></div>
+<div class="w court imp">
+  <p class="local"><strong>Le contrôle se fait sur votre ordinateur.</strong> Un site Internet ne peut pas voir le réseau d'un bureau. Le programme tourne donc chez vous, et le rapport n'est envoyé à personne.</p>
+
+  <h2>Lancer un contrôle</h2>
+  <ol class="pas-a-pas">
+    <li><h3>Demander l'accord</h3><p>Contrôlez seulement votre réseau, ou celui d'une entreprise qui a donné son accord écrit.</p></li>
+    <li><h3>Télécharger le programme</h3><p>Il faut Python 3.8 ou plus récent. Il est déjà présent sur Ubuntu et Kali. Pour Windows, il se télécharge sur <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>.</p></li>
+    <li><h3>Le lancer sur un ordinateur du même réseau que l'imprimante</h3><p>Ouvrez un terminal dans le dossier des téléchargements.</p><p>Linux et Mac :</p><pre>python3 {{ fichier }}</pre><p>Windows :</p><pre>py {{ fichier }}</pre></li>
+    <li><h3>Répondre aux trois questions</h3><p>L'adresse à contrôler, la personne qui donne son accord, et si le mot de passe d'usine a été changé. Le rapport s'ouvre ensuite dans votre navigateur.</p></li>
+  </ol>
+
+  <h2>Ce qui est vérifié</h2>
+  <div class="scroll"><table><thead><tr><th>Gravité</th><th>Contrôle</th><th>Risque</th></tr></thead><tbody>
+  {% for r in regles %}<tr><td>{{ r.0 }}</td><td>{{ r.1 }}</td><td>{{ r.2 }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p style="margin-top:18px">Le rapport signale aussi les bulletins de sécurité à comparer avec le modèle, pour Brother, HP et Xerox.</p>
+
+  <h2>Ce que le programme ne fait pas</h2>
+  <ul class="puces"><li>Il n'essaie aucun mot de passe, n'imprime rien et ne change aucun réglage.</li><li>Il ne dit pas si une imprimante est déjà piratée.</li><li>Il ne remplace pas un test d'intrusion.</li></ul>
+
+  <h2>Vérifier le fichier</h2>
+  <p>Le programme est un prototype, et son code est public sur <a href="{{ depot }}" rel="noopener">GitHub</a>. Empreinte SHA-256 de la version {{ version }} :</p>
+  <pre class="empreinte">{{ empreinte }}</pre>
+</div></main>{% endblock %}
