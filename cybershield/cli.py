@@ -38,7 +38,7 @@ FAIL_LEVELS = {"critique": 4, "elevee": 3, "moyenne": 2, "faible": 1}
 SEV_RANK = {"CRITIQUE": 4, "ELEVEE": 3, "MOYENNE": 2, "FAIBLE": 1, "INCONNUE": 0}
 COLORS = {"CRITIQUE": "\033[1;31m", "ELEVEE": "\033[31m", "MOYENNE": "\033[33m",
           "FAIBLE": "\033[34m", "INCONNUE": "\033[90m"}
-GRADE_COLORS = {"A": "\033[1;32m", "B": "\033[32m", "C": "\033[33m", "D": "\033[31m", "F": "\033[1;31m"}
+GRADE_COLORS = {"?": "\033[1m", "A": "\033[1;32m", "B": "\033[32m", "C": "\033[33m", "D": "\033[31m", "F": "\033[1;31m"}
 RESET = "\033[0m"
 LABELS = {"CRITIQUE": "CRITIQUE", "ELEVEE": "ÉLEVÉE", "MOYENNE": "MOYENNE", "FAIBLE": "FAIBLE", "INCONNUE": "INCONNUE"}
 
@@ -150,10 +150,12 @@ def cmd_scan(args) -> int:
     sev = result.count_by_severity(result.vulnerabilities)
     print()
     print(f"  Note : {color(result.grade, GRADE_COLORS[result.grade], use_color)}  "
-          f"({result.score}/100)   dépendances : {len(result.dependencies)}   "
+          f"({'non attribuée' if result.not_graded else f'{result.score}/100'})   dépendances : {len(result.dependencies)}   "
           f"vulnérabilités : {len(result.vulnerabilities)} "
           f"(C:{sev['CRITIQUE']} É:{sev['ELEVEE']} M:{sev['MOYENNE']} F:{sev['FAIBLE']})   "
           f"secrets : {len(result.secrets)}   obsolètes : {len(result.outdated)}")
+    if result.not_graded:
+        print(color(f"  [!] {result.not_graded}", "\033[33m", use_color))
     for kind, path in written.items():
         print(f"  Rapport {kind.upper():5} : {path}")
 

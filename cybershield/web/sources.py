@@ -11,12 +11,14 @@ Le code n'est jamais execute : il est seulement lu, puis supprime apres l'audit.
 
 from __future__ import annotations
 
+import lzma
 import os
 import re
 import shutil
 import stat
 import subprocess
 import zipfile
+import zlib
 from pathlib import Path, PurePosixPath
 
 MAX_UNCOMPRESSED = 150 * 1024 * 1024   # 150 Mo une fois decompresse
@@ -25,7 +27,7 @@ GIT_TIMEOUT = 60                        # secondes
 GIT_MAX_SIZE = 200 * 1024 * 1024        # 200 Mo
 ALLOWED_MANIFESTS = {
     "requirements.txt", "requirements-dev.txt", "pipfile.lock", "poetry.lock",
-    "package-lock.json", "package.json", "composer.lock",
+    "package-lock.json", "package.json", "composer.lock", "pyproject.toml",
 }
 REPO_URL = re.compile(
     r"^https://(github\.com|gitlab\.com|bitbucket\.org)/([A-Za-z0-9_.\-]+)/([A-Za-z0-9_.\-]+?)(?:\.git)?/?$"
@@ -49,11 +51,22 @@ def _dir_size(path: Path) -> int:
 
 def extract_zip(zip_path: Path, dest: Path) -> Path:
     try:
+        return _extract_zip(zip_path, dest)
+    except SourceError:
+        raise
+    except (zipfile.BadZipFile, zlib.error, lzma.LZMAError, EOFError, RuntimeError, NotImplementedError, ValueError, OSError):
+        raise SourceError("Archive illisible : elle est abîmée ou son contenu est anormal.") from None
+
+
+def _extract_zip(zip_path: Path, dest: Path) -> Path:
+    try:
         archive = zipfile.ZipFile(zip_path)
     except zipfile.BadZipFile:
         raise SourceError("Le fichier envoyé n'est pas une archive ZIP valide.")
     with archive:
         members = archive.infolist()
+        if any(m.flag_bits & 1 for m in members):
+            raise SourceError("Archive protégée par un mot de passe : son contenu ne peut pas être vérifié.")
         if len(members) > MAX_FILES:
             raise SourceError(f"Archive trop volumineuse (plus de {MAX_FILES} fichiers).")
         if sum(m.file_size for m in members) > MAX_UNCOMPRESSED:
@@ -98,7 +111,7 @@ def save_manifests(files, dest: Path) -> Path:
         saved += 1
     if not saved:
         raise SourceError("Aucun fichier de dépendances reconnu (requirements.txt, package-lock.json, "
-                          "composer.lock, poetry.lock, Pipfile.lock, package.json).")
+                          "composer.lock, poetry.lock, Pipfile.lock, pyproject.toml, package.json).")
     return dest
 
 

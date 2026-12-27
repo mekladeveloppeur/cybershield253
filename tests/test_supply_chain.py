@@ -202,3 +202,58 @@ def test_duplicates_are_merged():
     assert len(kept) == 2
     merged = next(v for v in kept if v.id == "GHSA-wvqv-fj8w-qmhm")
     assert "PYSEC-2026-4035" in merged.aliases and merged.cve == "CVE-2025-1111"
+
+
+def _audit(tmp_path, files, session=None):
+    for name, content in files.items():
+        (tmp_path / name).write_text(content, encoding="utf-8")
+    return run_audit(tmp_path, osv_client=OSVClient(session=session or FakeSession(), use_cache=False), registry_client=FakeRegistry())
+
+
+def test_no_grade_when_nothing_was_checked(tmp_path):
+    """Un A sans rien avoir verifie serait trompeur."""
+    from cybershield.supply_chain.report import render_html
+    for files, word in (({"main.py": "print(1)"}, "Aucun fichier de dépendances"),
+                        ({"requirements.txt": "pyyaml>=5\nrequests\n"}, "Aucune version exacte")):
+        folder = tmp_path / word.split()[1]
+        folder.mkdir()
+        result = _audit(folder, files)
+        assert (result.grade, result.score) == ("?", None) and word in result.not_graded
+        html = render_html(result)
+        assert "Note non attribuée" in html and "100 / 100" not in html and "Aucune vulnérabilité connue" not in html
+
+
+def test_no_grade_when_database_is_down(tmp_path):
+    import requests
+
+    class Down:
+        headers = {}
+
+        def __getattr__(self, name):
+            def fail(*a, **k):
+                raise requests.ConnectionError("coupure")
+            return fail
+    result = _audit(tmp_path, {"requirements.txt": "pyyaml==5.3.1\n"}, Down())
+    assert result.grade == "?" and "pas répondu" in result.not_graded
+
+
+def test_grade_kept_and_warning_for_unpinned(tmp_path):
+    from cybershield.supply_chain.report import render_html
+    result = _audit(tmp_path, {"requirements.txt": "pyyaml==5.3.1\nflask\n"})
+    assert result.grade in "ABCDF" and "1 dépendance(s) sur 2 sans version exacte" in render_html(result)
+
+
+def test_pyproject(tmp_path):
+    (tmp_path / "pyproject.toml").write_text('''[project]
+dependencies = ["requests==2.19.0", "jinja2>=3.1", "Django>=5,<6; python_version > '3.10'", "x @ https://exemple.com/x.zip"]
+[project.optional-dependencies]
+dev = ["pytest[extra]==8.0.0"]
+[tool.poetry.dependencies]
+python = "^3.11"
+flask = "2.0.1"
+numpy = "^1.26"
+rich = {version = "13.0.0", extras = ["x"]}
+''', encoding="utf-8")
+    deps, errors = collect_dependencies(tmp_path)
+    assert not errors and {d.name: d.version for d in deps} == {
+        "requests": "2.19.0", "jinja2": None, "django": None, "pytest": "8.0.0", "flask": "2.0.1", "numpy": None, "rich": "13.0.0"}

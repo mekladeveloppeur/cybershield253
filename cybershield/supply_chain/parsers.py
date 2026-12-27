@@ -122,6 +122,31 @@ def parse_poetry_lock(path: Path, root: Path) -> list[Dependency]:
     ]
 
 
+def parse_pyproject(path: Path, root: Path) -> list[Dependency]:
+    """Repli quand il n'y a pas de poetry.lock : [project] (PEP 621) et [tool.poetry]."""
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    project, poetry = data.get("project", {}), data.get("tool", {}).get("poetry", {})
+    lines = list(project.get("dependencies", []))
+    for group in project.get("optional-dependencies", {}).values():
+        lines += group
+    sections = [poetry.get("dependencies", {}), poetry.get("dev-dependencies", {})]
+    sections += [g.get("dependencies", {}) for g in poetry.get("group", {}).values()]
+    for section in sections:
+        for name, spec in section.items():
+            spec = spec.get("version", "") if isinstance(spec, dict) else spec
+            exact = re.fullmatch(r"=?=?\s*(\d+(?:\.\d+)+[\w.+-]*)", str(spec).strip())
+            if name.lower() != "python":
+                lines.append(f"{name}=={exact.group(1)}" if exact else name)
+    deps = []
+    for line in lines:
+        m = _REQ_LINE.match(str(line).split(";", 1)[0])
+        if m and "://" not in line:
+            name, _extras, op, version = m.groups()
+            pinned = op in ("==", "===") and version is not None and "*" not in version and "," not in line
+            deps.append(Dependency(normalize_pypi_name(name), version if pinned else None, "PyPI", _rel(path, root), True, pinned))
+    return deps
+
+
 # -------------------------------------------------------------------- npm
 
 def parse_package_lock(path: Path, root: Path) -> list[Dependency]:
@@ -183,6 +208,7 @@ def _parser_for(path: Path):
     return {
         "pipfile.lock": parse_pipfile_lock,
         "poetry.lock": parse_poetry_lock,
+        "pyproject.toml": parse_pyproject,
         "package-lock.json": parse_package_lock,
         "package.json": parse_package_json,
         "composer.lock": parse_composer_lock,
@@ -199,7 +225,9 @@ def discover_manifests(root: Path) -> list[Path]:
             found.append(path)
     # package.json ignore si un package-lock.json existe dans le meme dossier
     lock_dirs = {p.parent for p in found if p.name == "package-lock.json"}
-    return sorted(p for p in found if not (p.name == "package.json" and p.parent in lock_dirs))
+    poetry_dirs = {p.parent for p in found if p.name.lower() == "poetry.lock"}
+    return sorted(p for p in found if not (p.name == "package.json" and p.parent in lock_dirs)
+                  and not (p.name == "pyproject.toml" and p.parent in poetry_dirs))
 
 
 def collect_dependencies(project_dir: str | Path) -> tuple[list[Dependency], list[str]]:

@@ -62,5 +62,9 @@ def image(request, pk):
                         headers={"Cache-Control": "public, max-age=604800, immutable"})
 
 
+def page_expiree(request, reason=""):
+    return render(request, "expiree.html", status=403)
+
+
 def introuvable(request, exception=None):
     return render(request, "introuvable.html", status=404)
