@@ -1,0 +1,33 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titre %}Cyber Shield 253{% endblock %}</title>
+<meta name="description" content="{% block description %}Actualités, outils et projets de cybersécurité et de SOC, conçus à Djibouti.{% endblock %}">
+<meta property="og:title" content="{% block og %}Cyber Shield 253{% endblock %}">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#07182f">
+<link rel="stylesheet" href="{% static 'site.css' %}?v={{ version }}">
+<link rel="alternate" type="application/rss+xml" title="Actualités" href="{% url 'flux' %}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%2307182f' stroke='%2374bdf8' stroke-width='4' d='M24 4 8 10v12c0 10 7 18 16 22 9-4 16-12 16-22V10z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='4' d='M17 24l5 5 10-11'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header>
+ <a class="brand" href="{% url 'accueil' %}">{% include "bouclier.svg.html" %}Cyber Shield 253</a>
+ <nav aria-label="Menu principal">
+  {% with p=request.path %}<a href="{% url 'actualites' %}"{% if p|slice:":12" == "/actualites/" %} aria-current="page"{% endif %}>Actualités</a>
+  <a href="{% url 'projets' %}"{% if p|slice:":9" == "/projets/" %} aria-current="page"{% endif %}>Projets</a>
+  <a href="{% url 'audit' %}"{% if p == "/audit/" or p == "/cartes" %} aria-current="page"{% endif %}>Outils</a>
+  <a href="{% url 'soc' %}"{% if p|slice:":5" == "/soc/" %} aria-current="page"{% endif %}>SOC</a>{% endwith %}
+ </nav>
+</header>
+{% block contenu %}{% endblock %}
+<footer>
+ <span>Cyber Shield 253, version {{ version }}. Conçu à Djibouti par Abdoulkader Abdila Mohamed.</span>
+ <span><a href="https://cyberpcmekla.netlify.app/">Portfolio</a><a href="https://github.com/mekladeveloppeur/cybershield253">Code source</a><a href="{% url 'flux' %}">Flux RSS</a>{% if user.is_staff %}<a href="{{ admin_url }}">Administration</a>{% endif %}</span>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

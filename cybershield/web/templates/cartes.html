@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load static %}
+{% block titre %}Données de carte – Cyber Shield 253{% endblock %}
+{% block description %}Trouvez les numéros de carte et les CVV oubliés dans vos journaux. L'analyse se fait dans votre navigateur : rien n'est envoyé.{% endblock %}
+{% block contenu %}<style>
+.carte h2{margin:52px 0 12px;font-size:1.8rem}.carte h3{margin:26px 0 10px}.carte .local{border-left:4px solid var(--green);padding:4px 0 4px 20px;margin:0 0 30px;max-width:75ch}
+.carte textarea{min-height:210px;font:15px/1.6 ui-monospace,Consolas,"Liberation Mono",monospace}.row{display:flex;gap:14px 22px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.err{color:var(--red);font-weight:600;margin-top:10px}.bilan{font-size:1.2rem;font-weight:600;color:var(--ink);padding:14px 20px;border-left:5px solid;margin:28px 0 16px;background:var(--tint)}.bad{border-color:var(--red)}.good{border-color:var(--green)}
+.scroll{overflow-x:auto;margin-top:18px}.carte table{width:100%;border-collapse:collapse}.carte th,.carte td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}.carte th{color:var(--ink)}
+.CRITIQUE{color:#a11414;font-weight:700}.ELEVEE{color:#b44108;font-weight:700}.MOYENNE{color:#815400;font-weight:700}.mono{font-family:ui-monospace,Consolas,monospace}.carte pre{max-height:340px;margin-top:16px;font-size:.95rem}
+@media(max-width:640px){#tableau thead{display:none}#tableau tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}#tableau td{border:0;padding:0}#tableau td:nth-child(2){grid-column:1/-1;grid-row:2}#tableau td:nth-child(4){grid-column:1/-1}}
+</style>
+<main id="contenu"><div class="tete dark grille"><div class="w"><h1>Des cartes bancaires traînent-elles dans vos journaux ?</h1><p>Un journal volé qui contient des numéros de carte et des CVV, c'est une fuite. Cherchez-les avant un attaquant.</p></div></div>
+<div class="w court carte">
+  <p class="local"><strong>Rien n'est envoyé.</strong> L'analyse se fait dans votre navigateur, et cette page s'interdit toute connexion vers l'extérieur. Vous pouvez couper Internet et relancer l'analyse pour le vérifier.</p>
+
+  <label for="texte">Texte à analyser (exemple fictif, numéros de test)</label>
+  <textarea id="texte" spellcheck="false" autocomplete="off">{{ exemple }}</textarea>
+  <div class="row"><button class="btn p" id="analyser" type="button">Analyser</button>
+    <div><label for="fichier" style="margin-bottom:4px">Ou choisir un fichier texte, CSV ou JSON</label><input type="file" id="fichier"></div></div>
+  <p class="err" id="erreur" role="alert"></p>
+
+  <div id="resultat" hidden aria-live="polite">
+    <p class="bilan" id="bilan"></p>
+    <div class="scroll" id="tableau"><table><thead><tr><th>Gravité</th><th>Constat</th><th>Emplacement</th><th>Valeur masquée</th></tr></thead><tbody id="lignes"></tbody></table></div>
+    <div id="copie-bloc"><h3>Copie sans données de carte</h3><pre id="copie"></pre><button class="btn" id="telecharger" type="button">Télécharger la copie masquée</button></div>
+  </div>
+
+  <h2>Surveillance d'une base de données</h2>
+  <p>Voici ce que l'outil signale dans un journal d'exemple, produit par un vrai serveur MariaDB avec des données fictives. Une lecture faite en petits morceaux pour rester discrète est quand même repérée.</p>
+  <div class="scroll"><table><thead><tr><th>Gravité</th><th>Alerte</th><th>Heure de Djibouti</th><th>Compte</th><th>Table</th><th>Lignes</th></tr></thead><tbody>
+  {% for a, libelle in alertes %}<tr><td class="{{ a.severity }}">{% if a.severity == "CRITIQUE" %}Critique{% else %}Élevée{% endif %}</td><td>{{ libelle }}</td><td>{{ a.when|time:"H:i" }}{% if a.night %}, la nuit{% endif %}</td><td>{{ a.user }}@{{ a.client }}</td><td>{{ a.tables|join:", " }}</td><td>{{ a.rows }}</td></tr>
+  {% endfor %}</tbody></table></div>
+
+  <h2>Sur vos propres serveurs</h2>
+  <p>La ligne de commande lit aussi les PDF, les fichiers Excel et les bases PostgreSQL, MySQL, MariaDB et SQLite en lecture seule. Elle envoie ses alertes à Wazuh, avec des règles validées sur la version 4.7.5.</p>
+<pre>cybershield cartes /var/log/mon-appli --copie-masquee ./logs-propres
+cybershield cartes-base postgresql://audit@serveur/boutique
+cybershield surveiller-base /var/log/mysql/slow.log --etat etat.json</pre>
+  <h2>Limites</h2>
+  <p>Un résultat vide ne prouve pas la conformité et ne remplace pas un audit PCI DSS mené par un évaluateur qualifié (QSA). Les images, les PDF scannés et les données chiffrées ne sont pas lus.</p>
+</div></main>{% endblock %}
+{% block scripts %}<script src="{% static 'cartes.js' %}?v={{ version }}"></script>{% endblock %}

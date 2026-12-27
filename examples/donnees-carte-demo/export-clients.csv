@@ -1,0 +1,4 @@
+id;client;numero_carte;expiration;cvv
+1;Client Test A;4242424242424242;11/29;789
+2;Client Test B;378282246310005;03/28;1234
+3;Client Test C;411111******1111;09/27;

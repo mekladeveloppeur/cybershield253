@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titre %}Double authentification – Cyber Shield 253{% endblock %}
+{% block contenu %}<main id="contenu" class="console dark grille"><div class="w" style="max-width:820px">
+{% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
+{% if etape == "installer" %}<h1>Protégez votre compte</h1><p style="margin:16px 0 28px;max-width:60ch">Un mot de passe peut être volé. Avec un code sur votre téléphone, il ne suffit plus.</p>
+<ol class="etapes"><li><h2 style="font-size:1.3rem">Installez une application</h2><p>Aegis, Google Authenticator ou Microsoft Authenticator.</p></li>
+<li><h2 style="font-size:1.3rem">Scannez ce code</h2><div class="qr" role="img" aria-label="Code QR à scanner">{{ qr }}</div><p>Sur le même téléphone ? Entrez cette clé dans l'application :</p><p><code class="cle">{{ cle }}</code></p></li>
+<li><h2 style="font-size:1.3rem">Entrez les 6 chiffres affichés</h2>{% include "champ_code.html" with bouton="Activer" %}</li></ol>
+<p>Ne partagez jamais ce code QR ni cette clé, même en capture d'écran.</p>
+{% elif etape == "codes" %}<h1>C'est activé. Gardez ces codes de secours.</h1><p style="margin:16px 0 24px;max-width:60ch">Si vous perdez votre téléphone, un de ces codes remplace les 6 chiffres. Chacun marche une seule fois. <strong style="color:#fff">Ils ne seront plus affichés.</strong></p>
+<ul class="codes">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ul><p style="margin-bottom:28px">Écrivez-les sur papier ou dans un gestionnaire de mots de passe.</p><a class="btn p" href="{{ suite }}">J'ai noté les codes, continuer</a>
+{% elif etape == "gerer" %}<h1>Double authentification active</h1><p style="margin:16px 0 28px">Il reste {{ restants }} code{{ restants|pluralize }} de secours. Pour changer quelque chose, entrez un code.</p>
+<form method="post">{% csrf_token %}<label for="code" style="color:#fff">Code</label><input class="code" id="code" name="code" autocomplete="one-time-code" maxlength="20" required><div class="acts" style="margin-top:18px"><button class="btn p" name="action" value="codes">Créer de nouveaux codes de secours</button><button class="btn" name="action" value="telephone">Changer de téléphone</button></div></form>
+{% else %}<h1>Entrez votre code</h1><p style="margin:16px 0 26px;max-width:60ch">Ouvrez l'application sur votre téléphone et entrez les 6 chiffres. Un code de secours marche aussi.</p>{% include "champ_code.html" with bouton="Continuer" %}{% endif %}
+{% if etape == "code" or etape == "installer" %}<form method="post" action="{% url 'admin:logout' %}" style="margin-top:34px">{% csrf_token %}<button class="btn">Se déconnecter</button></form>{% endif %}
+</div></main>{% endblock %}

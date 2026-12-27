@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ title }} | Cyber Shield 253{% endblock %}
+{% block extrastyle %}{{ block.super }}<style>:root,html[data-theme=light]{--primary:#0d2443;--secondary:#07182f;--accent:#74bdf8;--link-fg:#0b63c5;--button-bg:#0b63c5;--button-hover-bg:#07182f;--default-button-bg:#0d2443}</style>{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">Cyber Shield 253</a></div>{% endblock %}
+{% block messages %}{% if base_temporaire and user.is_authenticated %}<ul class="messagelist"><li class="warning"><strong>Base temporaire :</strong> vos articles seront effacés au prochain déploiement. Ajoutez DATABASE_URL dans Render avant d'écrire.</li></ul>{% endif %}{{ block.super }}{% endblock %}
+{% block nav-global %}<div style="padding:4px 0"><a href="/soc/alertes/" style="color:#fff">Voir les alertes SOC</a>&nbsp;&nbsp; <a href="{% url 'double_auth' %}" style="color:#fff">Double authentification</a></div>{% endblock %}

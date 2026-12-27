@@ -1,0 +1,77 @@
+<!-- Cyber Shield 253 : donnees de carte et surveillance des bases (IDs 100100-100114, distincts de DjibSOC-Lab) -->
+<group name="cybershield,donnees_carte,">
+
+  <rule id="100100" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="cybershield.module">^donnees_carte$</field>
+    <description>CYBERSHIELD: Constat sur des donnees de carte.</description>
+  </rule>
+
+  <!-- CVV ou piste magnetique : conservation interdite apres autorisation -->
+  <rule id="100101" level="13">
+    <if_sid>100100</if_sid>
+    <field name="cybershield.type">^CVV$|^PISTE$</field>
+    <description>CYBERSHIELD: CVV ou piste magnetique conserve dans $(cybershield.fichier).</description>
+    <group>pci_dss_3.3.1,</group>
+  </rule>
+
+  <rule id="100102" level="10">
+    <if_sid>100100</if_sid>
+    <field name="cybershield.type">^PAN$</field>
+    <field name="cybershield.gravite">^ELEVEE$</field>
+    <description>CYBERSHIELD: Numero de carte en clair dans $(cybershield.fichier).</description>
+    <group>pci_dss_3.5.1,</group>
+  </rule>
+
+  <rule id="100103" level="7">
+    <if_sid>100100</if_sid>
+    <field name="cybershield.type">^PAN$</field>
+    <field name="cybershield.gravite">^MOYENNE$</field>
+    <description>CYBERSHIELD: Numero de carte possible dans $(cybershield.fichier), a verifier.</description>
+    <group>pci_dss_3.5.1,</group>
+  </rule>
+
+  <!-- Surveillance des journaux de base de donnees -->
+  <rule id="100110" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="cybershield.module">^surveillance_base$</field>
+    <description>CYBERSHIELD: Activite inhabituelle sur une base de donnees.</description>
+  </rule>
+
+  <rule id="100111" level="10">
+    <if_sid>100110</if_sid>
+    <field name="cybershield.type">^LECTURE_MASSIVE$|^LECTURE_FRACTIONNEE$</field>
+    <description>CYBERSHIELD: Lecture massive de $(cybershield.tables) par $(cybershield.utilisateur) depuis $(cybershield.client).</description>
+    <mitre>
+      <id>T1213</id>
+    </mitre>
+  </rule>
+
+  <rule id="100112" level="10">
+    <if_sid>100110</if_sid>
+    <field name="cybershield.type">^EXPORT$</field>
+    <description>CYBERSHIELD: Export de $(cybershield.tables) par $(cybershield.utilisateur) depuis $(cybershield.client).</description>
+    <mitre>
+      <id>T1213</id>
+    </mitre>
+  </rule>
+
+  <rule id="100113" level="13">
+    <if_sid>100111</if_sid>
+    <field name="cybershield.nuit">^oui$</field>
+    <description>CYBERSHIELD: Lecture massive de $(cybershield.tables) PENDANT LA NUIT par $(cybershield.utilisateur).</description>
+    <mitre>
+      <id>T1213</id>
+    </mitre>
+  </rule>
+
+  <rule id="100114" level="13">
+    <if_sid>100112</if_sid>
+    <field name="cybershield.nuit">^oui$</field>
+    <description>CYBERSHIELD: Export de $(cybershield.tables) PENDANT LA NUIT par $(cybershield.utilisateur).</description>
+    <mitre>
+      <id>T1213</id>
+    </mitre>
+  </rule>
+
+</group>

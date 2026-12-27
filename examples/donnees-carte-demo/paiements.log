@@ -1,0 +1,6 @@
+2026-12-27 10:42:07 INFO Nouvelle commande 1234567890123456
+2026-12-27 10:42:09 DEBUG Paiement carte=4111111111111111 cvv=123 montant=15000 DJF
+2026-12-27 10:42:10 INFO Paiement accepté
+2026-12-27 10:43:02 DEBUG {"card_number": "5555 5555 5555 4444", "cvc": "456", "exp": "12/28"}
+2026-12-27 10:44:30 INFO Paiement carte=411111******1111 accepté
+2026-12-27 10:45:12 INFO Appel du client au +253 77 00 00 00

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cybershield253"
-version = "0.2.1"
+version = "0.7.0"
 description = "Cyber Shield 253 - plateforme souveraine d'audit de sécurité : module Supply Chain Audit (CVE, secrets, SBOM CycloneDX)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -14,8 +14,12 @@ keywords = ["cybersecurity", "supply-chain", "sbom", "cyclonedx", "osv", "secret
 dependencies = ["requests>=2.31", "jinja2>=3.1", "packaging>=23.0"]
 
 [project.optional-dependencies]
-web = ["flask>=3.0", "gunicorn>=22.0"]
-dev = ["pytest>=7.0", "flask>=3.0"]
+web = ["django>=5.2,<6", "gunicorn>=22.0", "whitenoise>=6.7", "dj-database-url>=2.2", "psycopg[binary]>=3.1",
+       "markdown>=3.6", "nh3>=0.2.18", "pillow>=11.0", "defusedxml>=0.7", "tzdata",
+       "django-otp>=1.5", "qrcode>=8.0"]
+documents = ["pypdf>=5.0", "openpyxl>=3.1", "defusedxml>=0.7"]
+bases = ["psycopg[binary]>=3.1", "pymysql>=1.1", "tzdata"]
+dev = ["pytest>=7.0", "pytest-django>=4.9", "pypdf>=5.0", "openpyxl>=3.1", "defusedxml>=0.7", "fpdf2>=2.7"]
 
 [project.scripts]
 cybershield = "cybershield.cli:main"
@@ -25,8 +29,9 @@ cybershield-web = "cybershield.web.app:main"
 include = ["cybershield*"]
 
 [tool.setuptools.package-data]
-"cybershield.web" = ["templates/*.html"]
+"cybershield.web" = ["templates/*.html", "templates/admin/*.html", "static/*.js", "static/*.css", "static/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+DJANGO_SETTINGS_MODULE = "cybershield.web.settings"
 pythonpath = [".", "tests"]

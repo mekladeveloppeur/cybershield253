@@ -1,0 +1,6 @@
+2026-12-26 23:19:06.277 UTC [24157] user=web,db=boutique,app=psql,client=127.0.0.1 LOG:  AUDIT: SESSION,1,1,READ,SELECT,,,select * from cartes where numero='4111111111111111' limit 1,<not logged>,1
+2026-12-26 23:19:06.279 UTC [24157] user=web,db=boutique,app=psql,client=127.0.0.1 LOG:  AUDIT: SESSION,2,1,READ,SELECT,,,select * from cartes,<not logged>,5000
+2026-12-26 23:19:06.289 UTC [24157] user=web,db=boutique,app=psql,client=127.0.0.1 LOG:  AUDIT: SESSION,3,1,READ,SELECT,,,select * from produits,<not logged>,3000
+2026-12-26 23:19:06.339 UTC [24159] user=web,db=boutique,app=psql,client=127.0.0.1 LOG:  AUDIT: SESSION,1,1,READ,COPY,,,COPY  cartes TO STDOUT ,<not logged>,0
+2026-12-26 23:19:06.426 UTC [24161] user=web,db=boutique,app=pg_dump,client=127.0.0.1 LOG:  AUDIT: SESSION,7,1,READ,COPY,,,"COPY public.cartes (id, client, numero, cvv, montant) TO stdout;",<not logged>,0
+2026-12-26 23:19:06.426 UTC [24161] user=web,db=boutique,app=pg_dump,client=127.0.0.1 LOG:  AUDIT: SESSION,8,1,READ,COPY,,,"COPY public.produits (id, nom) TO stdout;",<not logged>,0

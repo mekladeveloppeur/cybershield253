@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load static %}
+{% block titre %}Alertes – Cyber Shield 253{% endblock %}
+{% block contenu %}<main id="contenu" class="console dark"><div class="w">
+{% if base_temporaire %}<p class="avis jaune">La base est temporaire : tout sera effacé au prochain déploiement. Ajoutez DATABASE_URL dans Render.</p>{% endif %}
+<p class="avis" id="nouveau" data-dernier="{{ dernier }}" data-adresse="{% url 'alertes_dernier' %}" role="status" hidden>De nouvelles alertes sont arrivées. <a href="{% url 'alertes' %}">Les afficher</a></p>
+<div class="entre" style="margin:0"><h1>Alertes</h1><span id="etat">Vérification toutes les 20 secondes</span></div>
+<div class="comptes"><span><b>{{ a_traiter }}</b>à traiter</span>{% for l, n, c in comptes %}<span><b class="g {{ c }}">{{ n }}</b>{{ l|lower }}{{ n|pluralize }}</span>{% endfor %}<span>sur les dernières 24 heures</span></div>
+<form class="barre" method="get"><div><label for="f1">Statut</label><select id="f1" name="statut"><option value="">Tous</option>{% for v, l in statuts %}<option value="{{ v }}"{% if v == filtres.statut %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div><label for="f2">Gravité</label><select id="f2" name="gravite"><option value="">Toutes</option>{% for v, l in gravites %}<option value="{{ v }}"{% if v|stringformat:"s" == filtres.gravite %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div><label for="f3">Source</label><select id="f3" name="source"><option value="">Toutes</option>{% for s in sources %}<option value="{{ s.pk }}"{% if s.pk|stringformat:"s" == filtres.source %} selected{% endif %}>{{ s.nom }}</option>{% endfor %}</select></div><button class="btn" type="submit">Filtrer</button></form>
+{% if page.object_list %}<div class="defile"><table class="alertes"><thead><tr><th>Gravité</th><th>Alerte</th><th>Machine</th><th>Source</th><th>Statut</th><th>Reçue</th></tr></thead><tbody>
+{% for a in page %}<tr><td class="g {{ a.niveau }}">{{ a.get_gravite_display }}</td><td class="t"><a href="{{ a.get_absolute_url }}">{{ a.titre }}</a>{% if a.mitre %}<br>MITRE {{ a.mitre }}{% endif %}</td><td>{{ a.machine }}</td><td>{{ a.source.nom }}</td><td>{{ a.get_statut_display }}</td><td>{{ a.recue|date:"d/m H:i:s" }}</td></tr>
+{% endfor %}</tbody></table></div>
+<div class="pages">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;statut={{ filtres.statut }}&amp;gravite={{ filtres.gravite }}&amp;source={{ filtres.source }}">Plus récentes</a>{% endif %}<span>Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;statut={{ filtres.statut }}&amp;gravite={{ filtres.gravite }}&amp;source={{ filtres.source }}">Plus anciennes</a>{% endif %}</div>
+{% elif sources %}<p class="vide">Aucune alerte ne correspond à ces filtres.</p>
+{% else %}<p class="vide">Aucun outil n'est relié. <a href="{% url 'admin:soc_source_add' %}">Créer une source d'alertes</a>, puis copiez son jeton dans Wazuh ou Splunk.</p>{% endif %}
+</div></main>{% endblock %}
+{% block scripts %}<script src="{% static 'alertes.js' %}?v={{ version }}"></script>{% endblock %}

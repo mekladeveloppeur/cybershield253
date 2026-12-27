@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}{{ article.titre }} – Cyber Shield 253{% endblock %}{% block og %}{{ article.titre }}{% endblock %}{% block description %}{{ article.resume }}{% endblock %}
+{% block contenu %}<main id="contenu">
+{% if not article.visible %}<p class="brouillon">Aperçu : cette page n'est pas en ligne, vous seul la voyez.</p>{% endif %}
+<article><div class="tete dark grille"><div class="w art">{% include "meta.html" with a=article %}<h1 style="margin-top:14px">{{ article.titre }}</h1></div></div>
+<div class="w art court"><p class="chapo">{{ article.resume }}</p>
+{% if article.image %}<figure><img src="{{ article.image.get_absolute_url }}" width="{{ article.image.largeur }}" height="{{ article.image.hauteur }}" alt="{{ article.image_alt }}"></figure>{% endif %}
+<div class="prose">{{ article.html }}</div>
+{% if article.source_url %}<p class="source">Source : <a href="{{ article.source_url }}" rel="noopener nofollow">{{ article.source_nom|default:article.source_url }}</a></p>{% endif %}</div></article>
+{% if autres %}<section class="tint"><div class="w"><h2 style="margin-bottom:32px">À lire aussi</h2><ul class="liste">{% for a in autres %}<li>{% include "meta.html" %}<div><h3><a href="{{ a.get_absolute_url }}">{{ a.titre }}</a></h3></div></li>{% endfor %}</ul></div></section>{% endif %}
+</main>{% endblock %}
