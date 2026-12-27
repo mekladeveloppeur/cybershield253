@@ -7,6 +7,7 @@ from .contenu import views as contenu
 from .contenu.flux_rss import ActualitesFeed
 from .double import StaticDevice, TOTPDevice, double_auth
 from .soc import views as soc
+from .visites.views import rapport_visites
 
 admin.site.site_header = "Cyber Shield 253"
 admin.site.site_title = "Cyber Shield 253"
@@ -38,6 +39,7 @@ urlpatterns = [
     path("soc/alertes/", soc.tableau, name="alertes"),
     path("soc/alertes/dernier", soc.dernier, name="alertes_dernier"),
     path("soc/alertes/<int:pk>/", soc.detail, name="alerte"),
+    path("api/visites/", rapport_visites, name="rapport_visites"),
     path("api/alertes/", soc.reception, name="api_alertes"),
     path("api/alertes/<str:jeton>/", soc.reception, name="api_alertes_jeton"),
 

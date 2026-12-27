@@ -44,6 +44,19 @@ Administration → **Projets → Ajouter**. L'état peut être Idée, En constru
 Ne reliez que des systèmes que vous avez le droit de surveiller. Pour une entreprise, demandez son accord écrit : ses
 alertes contiennent des noms de machines et des adresses IP, et seront hébergées chez Render et Neon.
 
+## Recevoir le nombre de visites chaque matin
+
+1. Créez un jeton avec `openssl rand -hex 24`, puis ajoutez-le dans Render sous le nom `VISITES_JETON`.
+2. Ouvrez https://script.google.com, créez un projet et collez `integrations/rapport-visites/rapport-visites.gs`.
+3. Remplissez les premières lignes avec le même jeton, puis lancez la fonction `installer`.
+
+Le script Google lit `/api/visites/` et envoie l'e-mail depuis votre compte, car Render gratuit bloque l'envoi d'e-mails.
+WhatsApp est facultatif et passe par CallMeBot, un service externe : seuls les totaux lui sont envoyés.
+
+Le site compte des visiteurs, pas des identités. Aucune adresse IP n'est gardée. Les robots connus et l'équipe connectée
+ne sont pas comptés. Une même personne sur son téléphone et sur son ordinateur compte pour deux visiteurs, et plusieurs
+personnes derrière la même connexion avec le même navigateur peuvent compter pour une seule.
+
 ## Sécurité
 
 Jetons gardés sous forme d'empreinte, 120 alertes par minute et par source, blocage après 8 mots de passe refusés,
