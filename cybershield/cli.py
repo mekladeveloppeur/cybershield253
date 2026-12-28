@@ -114,7 +114,7 @@ def build_parser() -> argparse.ArgumentParser:
     look.add_argument("--etat", metavar="FICHIER", help="retenir la position pour ne lire que la suite du journal")
     look.add_argument("--fail-on", choices=["critique", "elevee"], help="code retour 1 si une alerte atteint ce niveau")
 
-    sub.add_parser("console", help="Menu interactif : domaine, adresse IP, lien, mot de passe, fichier, imprimantes")
+    sub.add_parser("console", help="Menu interactif : domaine, adresse IP, lien, mot de passe, fichier, imprimantes, Bouclier Rançon")
     prints = sub.add_parser("imprimantes", help="Trouver les imprimantes d'un reseau prive et noter leur configuration (lecture seule)")
     prints.add_argument("cibles", nargs="*", help="adresses privees : 192.168.1.50 ou 192.168.1.0/24 (256 au maximum)")
     prints.add_argument("--accord", default="", metavar="NOM", help="personne qui autorise le controle, ecrite dans le rapport (obligatoire)")

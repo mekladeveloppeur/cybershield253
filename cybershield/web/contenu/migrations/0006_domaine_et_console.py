@@ -8,14 +8,14 @@ from django.db import migrations
 DOSSIER = Path(__file__).resolve().parent.parent / "images"
 GH = "https://github.com/mekladeveloppeur/cybershield253"
 SITE = "https://cybershield253.onrender.com"
-ALT = "La console Cyber Shield 253 dans un terminal, avec son logo et ses sept contrôles"
+ALT = "La console Cyber Shield 253 dans un terminal, avec son logo et ses huit contrôles"
 DATE = datetime(2026, 12, 28, 22, 0, tzinfo=timezone.utc)
 PROJET = dict(
     titre="Domaine et console de sécurité", statut="en_cours", outils="Python, DNS, TLS, RDAP", ordre=40,
-    resume="Montre ce qu'Internet voit d'une entreprise, et réunit sept contrôles gratuits dans un seul programme.",
+    resume="Montre ce qu'Internet voit d'une entreprise, et réunit huit contrôles gratuits dans un seul programme.",
     texte="## Ce que fait le projet\n\n"
           f"- La [page Domaine]({SITE}/domaine) donne une note de A à F à une entreprise : e-mails, site web et noms publics.\n"
-          f"- La [console]({SITE}/console) réunit sept contrôles dans le terminal, avec des rapports TXT et PDF.\n\n"
+          f"- La [console]({SITE}/console) réunit huit contrôles dans le terminal, avec des rapports TXT et PDF.\n\n"
           "Tout est gratuit, sans compte et sans clé.\n\n"
           "## Nos limites\n\nLes outils lisent des informations publiques ou vos propres fichiers. Ils n'attaquent rien et ne recherchent pas des personnes.\n\n"
           "## Où en est le projet\n\nLes contrôles ont été essayés sur Internet avec de vrais domaines. Le module Imprimantes n'a pas encore été essayé "

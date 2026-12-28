@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import textwrap
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -104,7 +105,8 @@ def en_pdf(r: Rapport) -> bytes:
 def enregistrer(r: Rapport, genre: str, dossier: Path | None = None) -> Path:
     dossier = dossier or Path.home() / "cybershield-rapports"
     dossier.mkdir(parents=True, exist_ok=True)
-    nom = re.sub(r"[^a-z0-9]+", "-", f"{r.module}-{r.cible}".lower()).strip("-")[:60]
+    simple = unicodedata.normalize("NFKD", f"{r.module}-{r.cible}".lower()).encode("ascii", "ignore").decode()
+    nom = re.sub(r"[^a-z0-9]+", "-", simple).strip("-")[:60]
     chemin = dossier / f"{nom}_{datetime.now():%Y%m%d-%H%M%S}.{genre}"
     chemin.write_bytes(en_pdf(r) if genre == "pdf" else en_txt(r).encode("utf-8"))
     return chemin

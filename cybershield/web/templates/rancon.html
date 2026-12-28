@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load static %}
+{% block titre %}Bouclier Rançon – Cyber Shield 253{% endblock %}
+{% block description %}Fichiers pièges, alerte et sauvegarde testée : une démo gratuite contre les rançongiciels, expliquée en vidéo.{% endblock %}
+{% block contenu %}<style>
+.ran h2{margin:56px 0 14px;font-size:1.8rem}.ran p,.ran li{max-width:75ch}.ran video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:var(--navy)}.ran pre{margin:12px 0 6px;max-width:75ch;white-space:pre-wrap;overflow-wrap:anywhere}.ran ol{padding-left:1.3em;margin:0;list-style:decimal}.ran ol li{margin:0 0 16px;padding-left:8px}.ran ul{padding-left:1.2em;list-style:disc}.ran ul li{margin:8px 0}.ran .etat-win{border-left:4px solid var(--sky);padding:4px 0 4px 20px}.ran .empreinte{font-size:.95rem}
+</style>
+<main id="contenu"><div class="tete dark grille"><div class="w"><h1>Bouclier Rançon</h1><p>Si on vous attaque cette nuit, pouvez-vous travailler demain ?</p>
+<div class="acts" style="margin-top:28px"><a class="btn p" href="{% url 'console_programme' %}" download>Télécharger la console</a><a class="btn" href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener">Demander une démo</a></div></div></div>
+<div class="w court ran">
+  <video controls preload="none" playsinline width="1280" height="720" poster="{% static 'bouclier-rancon.webp' %}?v={{ version }}" aria-label="Vidéo animée d'une minute : une attaque sans protection, puis avec Bouclier Rançon. Les étapes sont écrites plus bas."><source src="{% static 'bouclier-rancon.mp4' %}?v={{ version }}" type="video/mp4"></video>
+  <p style="margin-top:14px">Vidéo d'une minute, avec des sous-titres.</p>
+
+  <h2>Le problème</h2>
+  <p>Un rançongiciel bloque tous les fichiers d'une entreprise, puis demande de l'argent. Factures, clients, paie : plus rien ne s'ouvre. Beaucoup d'entreprises ont une sauvegarde, mais ne l'ont jamais essayée.</p>
+
+  <h2>Comment ça marche</h2>
+  <ol>
+    <li><strong>Sauvegarder.</strong> Les fichiers sont copiés sur un disque, puis restaurés pour vérifier que la copie est bonne. On débranche ensuite le disque.</li>
+    <li><strong>Piéger.</strong> Le programme ajoute de faux fichiers que personne ne doit toucher.</li>
+    <li><strong>Alerter.</strong> Si un piège change, ou si plusieurs fichiers deviennent illisibles, l'écran affiche une alerte rouge.</li>
+    <li><strong>Isoler.</strong> On coupe le réseau du PC et on appelle l'informaticien.</li>
+    <li><strong>Redémarrer.</strong> On nettoie le PC, puis on remet les fichiers dans un dossier neuf.</li>
+  </ol>
+
+  <h2>Essayer la démo</h2>
+  <p>Elle crée une fausse entreprise et une fausse attaque. Vos fichiers ne sont pas touchés. Il faut Python 3.9 ou plus récent.</p>
+  <p>Linux, Kali et Mac :</p><pre>python3 {{ fichier }} rancon demo</pre>
+  <p>Windows :</p><pre>py {{ fichier }} rancon demo</pre>
+  <p class="etat-win" style="margin-top:22px"><strong>Version Windows en préparation.</strong> La démo a été essayée sous Linux. Un programme simple à ouvrir sous Windows, sans installer Python, viendra ensuite.</p>
+
+  <h2>Ses limites</h2>
+  <ul><li>Il donne l'alerte, mais il n'arrête pas l'attaque.</li><li>Il ne remplace pas un antivirus.</li><li>La surveillance s'arrête quand on ferme le terminal.</li><li>C'est une démo : essayez-la d'abord sur un ordinateur de test, avec l'accord écrit du responsable.</li></ul>
+
+  <h2>Vérifier le fichier</h2>
+  <p>Bouclier Rançon est le numéro 8 de <a href="{% url 'console' %}">la console Cyber Shield 253</a>. Le code est public sur <a href="{{ depot }}" rel="noopener">GitHub</a>. Empreinte SHA-256 de la version {{ version }} :</p>
+  <pre class="empreinte">{{ empreinte }}</pre>
+</div></main>{% endblock %}

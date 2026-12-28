@@ -231,6 +231,12 @@ def console(request):
 
 
 @require_safe
+def rancon(request):
+    return render(request, "rancon.html", {"fichier": console_terminal.NOM_FICHIER, "empreinte": _console()[1],
+                                           "depot": "https://github.com/mekladeveloppeur/cybershield253"})
+
+
+@require_safe
 def console_programme(request):
     return HttpResponse(_console()[0], content_type="application/octet-stream", headers={
         "Content-Disposition": f'attachment; filename="{console_terminal.NOM_FICHIER}"', "X-Content-Type-Options": "nosniff"})

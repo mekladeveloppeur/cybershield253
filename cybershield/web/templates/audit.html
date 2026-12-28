@@ -13,5 +13,6 @@
 <p style="margin-top:28px">Vous cherchez des numéros de carte dans vos journaux ? <a href="{% url 'cartes' %}">Ouvrir l'outil Données de carte</a></p>
 <p style="margin-top:10px">Vous voulez contrôler les imprimantes de votre bureau ? <a href="{% url 'imprimantes' %}">Ouvrir l'outil Imprimantes</a></p>
 <p style="margin-top:10px">Vous voulez savoir si un escroc peut utiliser votre nom ? <a href="{% url 'domaine' %}">Ouvrir l'outil Domaine</a></p>
+<p style="margin-top:10px">Vous craignez un rançongiciel ? <a href="{% url 'rancon' %}">Voir Bouclier Rançon</a></p>
 <p style="margin-top:10px">Vous aimez le terminal ? <a href="{% url 'console' %}">Télécharger la console</a></p></div></main>{% endblock %}
 {% block scripts %}<script src="{% static 'audit.js' %}?v={{ version }}"></script>{% endblock %}

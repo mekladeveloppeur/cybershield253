@@ -151,7 +151,7 @@ une imprimante déjà piratée et ne remplace pas un test d'intrusion.
 ### Module Domaine et console
 
 ```bash
-cybershield console                                   # menu : domaine, fiche, IP, lien, mot de passe, fichier, imprimantes
+cybershield console                                   # menu : domaine, fiche, IP, lien, mot de passe, fichier, imprimantes, Bouclier Rançon
 python3 cybershield-console.pyz domaine site.dj       # le même outil en un seul fichier, téléchargé sur /console
 ```
 
@@ -159,7 +159,24 @@ Le contrôle d'un domaine lit SPF, DMARC, DKIM, HTTPS, le certificat, l'ancien T
 Sources publiques, sans clé : DNS de Cloudflare et Google, crt.sh, rdap.org et Pwned Passwords. Le site refuse les adresses privées,
 limite chaque visiteur à 20 contrôles par heure et n'écrit pas le nom demandé.
 
-**Limites :** aucune recherche de personnes. Un sélecteur DKIM inhabituel n'est pas trouvé, donc DKIM ne retire jamais de points.
+### Module Bouclier Rançon
+
+```bash
+python3 cybershield-console.pyz rancon demo                      # démo guidée, avec de faux fichiers
+python3 cybershield-console.pyz rancon pieges ~/Documents        # pose des fichiers pièges
+python3 cybershield-console.pyz rancon surveiller ~/Documents    # alerte si un piège change ou si des fichiers deviennent illisibles
+python3 cybershield-console.pyz rancon sauver ~/Documents /media/usb
+```
+
+Chaque sauvegarde est datée, puis restaurée pour de vrai dans un dossier provisoire et relue fichier par fichier.
+La simulation n'accepte aucun chemin : elle ne touche que les faux fichiers qu'elle vient de créer.
+
+**Limites :** il alerte, il n'arrête pas l'attaque et ne remplace pas un antivirus. La surveillance s'arrête avec le terminal.
+Démo essayée sous Linux ; les essais sous Windows se font dans GitHub Actions.
+
+### Limites du domaine et de la console
+
+Aucune recherche de personnes. Un sélecteur DKIM inhabituel n'est pas trouvé, donc DKIM ne retire jamais de points.
 
 ### Résultats produits
 
@@ -265,7 +282,8 @@ Les tests simulent les API externes : ils s'exécutent sans réseau.
 | **4. SOC Lite** : console d'alertes Wazuh, Splunk et autres SIEM, notes d'analyse | ✅ Première version |
 | **5. Conformité ISO 27001** : correspondance des constats avec les contrôles et plan d'action | 📅 Planifié |
 | **Imprimantes** : configuration des imprimantes réseau | 🧪 Prototype |
-| **Domaine et console** : ce qu'Internet voit d'une entreprise, et sept contrôles dans le terminal | 🧪 Prototype |
+| **Domaine et console** : ce qu'Internet voit d'une entreprise, et huit contrôles dans le terminal | 🧪 Prototype |
+| **Bouclier Rançon** : fichiers pièges, alerte et sauvegarde testée contre les rançongiciels | 🧪 Démo |
 | **Actualités et projets** administrés avec Django | ✅ Première version |
 | **Plusieurs organisations** et rôles | 📅 Planifié |
 

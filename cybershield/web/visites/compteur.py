@@ -23,7 +23,7 @@ from ..securite import adresse_client
 from .models import Connexion, Jour, Page, Passage
 
 journal = logging.getLogger(__name__)
-PAGES = {"accueil", "actualites", "article", "projets", "projet", "equipe", "audit", "cartes", "imprimantes", "domaine", "console", "soc", "rapport"}
+PAGES = {"accueil", "actualites", "article", "projets", "projet", "equipe", "audit", "cartes", "imprimantes", "domaine", "console", "rancon", "soc", "rapport"}
 ROBOTS = re.compile(r"(?<!cu)bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python|httpx|headless|facebookexternal|"
                     r"^whatsapp|telegram|discord|go-http|java/|axios|node|scan|^$", re.I)
 

@@ -93,7 +93,7 @@ def test_pages_publiques(client):
 
 def test_projets_de_depart():
     assert list(Projet.objects.values_list("slug", flat=True)) == ["audit-de-projet-logiciel", "protection-des-donnees-de-carte",
-                                                                  "controle-des-imprimantes", "domaine-et-console"]
+                                                                  "controle-des-imprimantes", "domaine-et-console", "bouclier-rancon"]
 
 
 def test_cartes_contact_et_liens_retires(client):
@@ -163,7 +163,7 @@ def test_publier_avec_image(chef):
 def test_faux_fichier_image_refuse(chef, contenu):
     reponse = chef.post("/gestion/contenu/article/add/", formulaire(
         nouvelle_image=SimpleUploadedFile("p.png", contenu), image_alt="x"))
-    assert reponse.status_code == 200 and Image.objects.count() == 8      # seulement les images de depart
+    assert reponse.status_code == 200 and Image.objects.count() == 10     # seulement les images de depart
 
 
 # ---------------------------------------------------------------- veille

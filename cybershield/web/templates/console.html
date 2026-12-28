@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% block titre %}Console pour terminal – Cyber Shield 253{% endblock %}
-{% block description %}Sept contrôles de sécurité gratuits dans un seul programme pour Linux, Kali, Mac et Windows.{% endblock %}
+{% block description %}Huit contrôles de sécurité gratuits dans un seul programme pour Linux, Kali, Mac et Windows.{% endblock %}
 {% block contenu %}<style>
 .con h2{margin:52px 0 14px;font-size:1.8rem}.con p,.con li{max-width:75ch}.con pre{margin:12px 0 6px;max-width:75ch;white-space:pre-wrap;overflow-wrap:anywhere}.con .scroll{overflow-x:auto}.con table{width:100%;border-collapse:collapse}.con th,.con td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}.con th{color:var(--ink)}.con ul{padding-left:1.2em;list-style:disc}.con li{margin:8px 0}.con .empreinte{font-size:.95rem}
 </style>
-<main id="contenu"><div class="tete dark grille"><div class="w"><h1>La console Cyber Shield 253</h1><p>Sept contrôles de sécurité dans un seul programme. Gratuit, sans compte et sans clé.</p>
+<main id="contenu"><div class="tete dark grille"><div class="w"><h1>La console Cyber Shield 253</h1><p>Huit contrôles de sécurité dans un seul programme. Gratuit, sans compte et sans clé.</p>
 <div class="acts" style="margin-top:28px"><a class="btn p" href="{% url 'console_programme' %}" download>Télécharger la console</a></div></div></div>
 <div class="w court con">
-  <h2 style="margin-top:0">Les sept contrôles</h2>
+  <h2 style="margin-top:0">Les huit contrôles</h2>
   <div class="scroll"><table><thead><tr><th>Contrôle</th><th>Ce qu'il fait</th></tr></thead><tbody>
   <tr><td><strong>Domaine</strong></td><td>Note de A à F pour les e-mails et le site d'une entreprise.</td></tr>
   <tr><td><strong>Fiche d'un domaine</strong></td><td>Date de création, date d'expiration et bureau d'enregistrement.</td></tr>
@@ -16,6 +16,7 @@
   <tr><td><strong>Mot de passe fuité</strong></td><td>Dit s'il est dans une fuite connue, sans jamais l'envoyer.</td></tr>
   <tr><td><strong>Fichier suspect</strong></td><td>Vrai type, macros et double extension, sans ouvrir le fichier.</td></tr>
   <tr><td><strong>Imprimantes</strong></td><td>Trouve les imprimantes du réseau et note leurs réglages.</td></tr>
+  <tr><td><strong>Bouclier Rançon</strong></td><td>Fichiers pièges, alerte et sauvegarde testée contre les rançongiciels. <a href="{% url 'rancon' %}">Voir la vidéo</a></td></tr>
   </tbody></table></div>
   <h2>La lancer</h2>
   <p>Il faut Python 3.9 ou plus récent. Ouvrez un terminal dans le dossier des téléchargements.</p>
