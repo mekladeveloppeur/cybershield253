@@ -7,6 +7,7 @@ Exemples :
   cybershield scan . --fail-on elevee        # pour la CI/CD : code retour 1 si constat >= elevee
   cybershield cartes /var/log/mon-appli      # numeros de carte et CVV oublies
   cybershield cartes-base postgresql://audit@serveur/boutique
+  cybershield console
   cybershield imprimantes 192.168.1.0/24 --accord "Nom, fonction"
   cybershield surveiller-base /var/log/mysql/slow.log --etat /var/lib/cybershield/etat.json
 """
@@ -113,6 +114,7 @@ def build_parser() -> argparse.ArgumentParser:
     look.add_argument("--etat", metavar="FICHIER", help="retenir la position pour ne lire que la suite du journal")
     look.add_argument("--fail-on", choices=["critique", "elevee"], help="code retour 1 si une alerte atteint ce niveau")
 
+    sub.add_parser("console", help="Menu interactif : domaine, adresse IP, lien, mot de passe, fichier, imprimantes")
     prints = sub.add_parser("imprimantes", help="Trouver les imprimantes d'un reseau prive et noter leur configuration (lecture seule)")
     prints.add_argument("cibles", nargs="*", help="adresses privees : 192.168.1.50 ou 192.168.1.0/24 (256 au maximum)")
     prints.add_argument("--accord", default="", metavar="NOM", help="personne qui autorise le controle, ecrite dans le rapport (obligatoire)")
@@ -321,6 +323,9 @@ def main(argv=None) -> int:
         return cmd_cards_db(args)
     if args.command == "surveiller-base":
         return cmd_watch_db(args)
+    if args.command == "console":
+        from cybershield.console.programme import main as console
+        return console([])
     if args.command == "imprimantes":
         return cmd_printers(args)
     return 0

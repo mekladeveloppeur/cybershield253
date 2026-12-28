@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titre %}Contrôle d'un domaine – Cyber Shield 253{% endblock %}
+{% block description %}Faux e-mails, HTTPS, certificat : voyez ce qu'Internet voit de votre entreprise, avec une note de A à F.{% endblock %}
+{% block contenu %}<style>
+.dom h2{margin:52px 0 14px;font-size:1.8rem}.dom h3{margin:30px 0 8px}.dom p,.dom li{max-width:75ch}.dom input[type=text]{width:100%;min-height:50px;border:1px solid #8ba1b9;border-radius:8px;background:#fff;color:var(--ink);font:400 1.0625rem Instrument,sans-serif;padding:11px 14px}
+.dom .bilan{display:flex;gap:22px;align-items:center;margin:40px 0 24px}.dom .bilan h2{margin:0;overflow-wrap:anywhere}.dom .n{flex:none;width:92px;height:92px;border-radius:12px;color:#fff;font:700 3.2rem/92px Bricolage,sans-serif;text-align:center}
+.nA{background:#15803d}.nB{background:#4d7c0f}.nC{background:#a16207}.nD{background:#c2410c}.nF{background:#b91c1c}.nx{background:#48596e}
+.dom table{width:100%;border-collapse:collapse}.dom th,.dom td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}.dom th{color:var(--ink)}.ELEVEE{color:#b0290c;font-weight:700}.MOYENNE{color:#815400;font-weight:700}.FAIBLE{color:#1d56a8;font-weight:700}
+.dom ul{padding-left:1.2em;list-style:disc}.dom li{margin:7px 0;overflow-wrap:anywhere}
+@media(max-width:640px){.dom thead{display:none}.dom tr{display:block;border-bottom:1px solid var(--line);padding:14px 0}.dom td{display:block;border:0;padding:2px 0}.dom td:last-child:before{content:"À faire : ";font-weight:700;color:var(--ink)}}
+</style>
+<main id="contenu"><div class="tete dark grille"><div class="w"><h1>Que voit Internet de votre entreprise ?</h1><p>Écrivez votre nom de domaine. L'outil vérifie vos e-mails et votre site, donne une note de A à F et dit quoi corriger.</p></div></div>
+<div class="w court dom">
+<div class="panneau">{% if erreur %}<p class="erreur" role="alert">{{ erreur }}</p>{% endif %}
+<form method="post" action="{% url 'domaine' %}"><label for="domaine">Nom de domaine</label><input type="text" id="domaine" name="domaine" value="{{ saisie }}" placeholder="mon-entreprise.dj" maxlength="300" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<p class="aide">Le contrôle prend jusqu'à 30 secondes. Contrôlez votre domaine, ou celui d'une entreprise qui est d'accord.</p><button class="btn p" type="submit">Contrôler</button></form></div>
+
+{% if r %}<div class="bilan"><div class="n n{% if r.note == '?' %}x{% else %}{{ r.note }}{% endif %}">{{ r.note }}</div><div><h2>{{ r.domaine }}</h2><p>{% if r.note == '?' %}Note non attribuée : une partie n'a pas pu être contrôlée.{% else %}{{ r.score }}/100, le {{ r.date }}{% endif %}</p></div></div>
+{% if r.constats %}<h3>À corriger</h3><table><thead><tr><th>Gravité</th><th>Constat</th><th>Que faire</th></tr></thead><tbody>{% for c in r.constats %}<tr><td class="{{ c.gravite }}">{{ c.libelle }}</td><td><strong>{{ c.titre }}</strong><br>{{ c.risque }}</td><td>{{ c.correction }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if r.bons %}<h3>Bons points</h3><ul>{% for b in r.bons %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+{% if r.a_verifier %}<h3>À vérifier</h3><ul>{% for a in r.a_verifier %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+<h3>Noms visibles sur Internet</h3>{% if r.noms is None %}<p>La liste publique des certificats ne répond pas pour le moment.</p>{% else %}<p>{{ r.noms|length }} nom{{ r.noms|length|pluralize }} dans les certificats publics.{% if r.sensibles %} Ceux-ci doivent-ils vraiment être accessibles à tous ?{% endif %}</p>{% if r.sensibles %}<ul>{% for n in r.sensibles %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}{% endif %}
+{% else %}<h2>Ce qui est vérifié</h2><ul><li><strong>Vos e-mails :</strong> SPF, DMARC et DKIM empêchent un escroc d'écrire à vos clients avec votre nom.</li><li><strong>Votre site :</strong> HTTPS, certificat, redirection et ancien chiffrement.</li><li><strong>Vos noms publics :</strong> des adresses comme « admin » ou « test » que tout le monde peut trouver.</li></ul>{% endif %}
+
+<p class="note" style="margin-top:44px">{{ avis }} Le résultat reste 10 minutes en mémoire, puis il est effacé. Il est envoyé à Cloudflare ou Google (DNS) et à crt.sh (certificats) pour faire le contrôle.</p>
+<p style="margin-top:24px">Vous préférez le terminal ? <a href="{% url 'console' %}">Télécharger la console Cyber Shield 253</a></p>
+</div></main>{% endblock %}

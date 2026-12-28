@@ -35,6 +35,9 @@ urlpatterns = [
     path("cartes", audit.cartes, name="cartes"),
     path("imprimantes", audit.imprimantes, name="imprimantes"),
     path("imprimantes/telecharger", audit.imprimantes_programme, name="imprimantes_programme"),
+    path("domaine", audit.domaine, name="domaine"),
+    path("console", audit.console, name="console"),
+    path("console/telecharger", audit.console_programme, name="console_programme"),
     path("health", audit.health, name="health"),
 
     path("soc/", soc.presentation, name="soc"),
