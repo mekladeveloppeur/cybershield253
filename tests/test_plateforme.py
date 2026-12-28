@@ -93,14 +93,14 @@ def test_pages_publiques(client):
 
 def test_projets_de_depart():
     assert list(Projet.objects.values_list("slug", flat=True)) == ["audit-de-projet-logiciel", "protection-des-donnees-de-carte",
-                                                                  "controle-des-imprimantes"]
+                                                                  "controle-des-imprimantes", "domaine-et-console"]
 
 
 def test_cartes_contact_et_liens_retires(client):
     from cybershield.web.contenu.models import Membre
     Membre.objects.create(nom="Membre Cache", role="Pentest")
     accueil = client.get("/").content.decode()
-    assert accueil.count('class="carte') == 4 and "Projet sur GitHub" in accueil and "/images/" in accueil
+    assert accueil.count('class="carte') == 5 and "Projet sur GitHub" in accueil and "/images/" in accueil
     for page in ("/", "/actualites/", "/projets/", "/equipe/", "/soc/", "/audit/", "/cartes"):
         html = client.get(page).content.decode()
         assert html.count('href="https://wa.me/mekla_boy"') == 3 + (page == "/"), page
@@ -163,7 +163,7 @@ def test_publier_avec_image(chef):
 def test_faux_fichier_image_refuse(chef, contenu):
     reponse = chef.post("/gestion/contenu/article/add/", formulaire(
         nouvelle_image=SimpleUploadedFile("p.png", contenu), image_alt="x"))
-    assert reponse.status_code == 200 and Image.objects.count() == 6      # seulement les images de depart
+    assert reponse.status_code == 200 and Image.objects.count() == 8      # seulement les images de depart
 
 
 # ---------------------------------------------------------------- veille

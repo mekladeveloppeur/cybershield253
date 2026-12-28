@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cybershield253"
-version = "0.11.0"
+version = "0.12.0"
 description = "Cyber Shield 253 - plateforme souveraine d'audit de sécurité : module Supply Chain Audit (CVE, secrets, SBOM CycloneDX)"
 readme = "README.md"
 requires-python = ">=3.11"

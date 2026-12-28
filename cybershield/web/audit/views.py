@@ -15,10 +15,14 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST, require_safe
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from cybershield import __version__
 from cybershield.card_data.db_watch import LABELS, watch_log
+from cybershield.console import programme as console_terminal
+from cybershield.domaine.controle import NOTICE as AVIS_DOMAINE
+from cybershield.domaine.controle import controler, nettoyer
+from cybershield.domaine.reseau import Panne
 from cybershield.printers import programme
 from cybershield.printers.report import LABELS as IMPRIMANTES_GRAVITES
 from cybershield.printers.scanner import RULES
@@ -32,10 +36,13 @@ DEMO = "Projet de démonstration"
 DUREE_RAPPORT = 24 * 3600
 OCCUPE = "Le service est très sollicité, réessayez dans une minute."
 audits_par_heure = Limite(15, 3600)
+domaines_par_heure = Limite(20, 3600)
 
 _rapports: dict[str, dict] = {}           # en memoire : un seul processus
 _verrou = threading.Lock()
 _places = threading.BoundedSemaphore(2)
+_places_domaine = threading.BoundedSemaphore(3)      # laisse des fils libres pour le reste du site
+_domaines: dict[str, tuple] = {}          # resultat garde 10 minutes en memoire, jamais ecrit
 _demarrage = time.time()
 
 
@@ -172,6 +179,61 @@ def imprimantes(request):
 def imprimantes_programme(request):
     return HttpResponse(_programme()[0], content_type="application/octet-stream", headers={
         "Content-Disposition": f'attachment; filename="{programme.FILE_NAME}"', "X-Content-Type-Options": "nosniff"})
+
+
+@csrf_exempt            # action publique, sans compte
+@require_http_methods(["GET", "HEAD", "POST"])
+def domaine(request):
+    """Lit des informations publiques sur le domaine demande. Les adresses privees sont refusees par le module."""
+    def page_domaine(erreur="", code=200, r=None, saisie=""):
+        return render(request, "domaine.html", {"erreur": erreur, "r": r, "saisie": saisie, "avis": AVIS_DOMAINE}, status=code)
+    if request.method != "POST":
+        return page_domaine()
+    saisie = request.POST.get("domaine", "")[:300]
+    try:
+        nom = nettoyer(saisie)
+    except ValueError as erreur:
+        return page_domaine(str(erreur), 400, saisie=saisie)
+    with _verrou:
+        for vieux in [n for n, (date, _) in _domaines.items() if time.time() - date > 600]:
+            del _domaines[vieux]
+        garde = _domaines.get(nom)
+    if garde:
+        return page_domaine(r=garde[1], saisie=nom)
+    if domaines_par_heure.depasse(adresse_client(request)):
+        return page_domaine("Limite atteinte : 20 contrôles par heure. Réessayez plus tard.", 429, saisie=nom)
+    if not _places_domaine.acquire(timeout=20):
+        return page_domaine(OCCUPE, 503, saisie=nom)
+    try:
+        resultat = controler(nom)
+    except ValueError as erreur:
+        return page_domaine(str(erreur), 400, saisie=nom)
+    except Panne:
+        return page_domaine("Le DNS ne répond pas pour ce domaine. Réessayez dans une minute.", 503, saisie=nom)
+    finally:
+        _places_domaine.release()
+    if resultat.note != "?":
+        with _verrou:
+            _domaines[nom] = (time.time(), resultat)
+    return page_domaine(r=resultat, saisie=nom)
+
+
+@lru_cache(maxsize=1)
+def _console() -> tuple[bytes, str]:
+    contenu = console_terminal.construire()
+    return contenu, hashlib.sha256(contenu).hexdigest()
+
+
+@require_safe
+def console(request):
+    return render(request, "console.html", {"fichier": console_terminal.NOM_FICHIER, "empreinte": _console()[1],
+                                            "depot": "https://github.com/mekladeveloppeur/cybershield253"})
+
+
+@require_safe
+def console_programme(request):
+    return HttpResponse(_console()[0], content_type="application/octet-stream", headers={
+        "Content-Disposition": f'attachment; filename="{console_terminal.NOM_FICHIER}"', "X-Content-Type-Options": "nosniff"})
 
 
 @require_safe

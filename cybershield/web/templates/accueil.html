@@ -17,6 +17,8 @@
  <li><h3>Audit d'un projet</h3><p>Trouve les failles connues dans les dépendances et les secrets oubliés dans le code, puis donne une note de A à F.</p><a href="{% url 'audit' %}">Auditer un projet</a></li>
  <li><h3>Données de carte</h3><p>Cherche les numéros de carte et les CVV dans vos journaux. Tout se passe dans votre navigateur.</p><a href="{% url 'cartes' %}">Analyser un journal</a></li>
  <li><h3>Imprimantes</h3><p>Trouve les imprimantes de votre réseau, note leur configuration de A à F et dit quoi corriger.</p><a href="{% url 'imprimantes' %}">Contrôler mes imprimantes</a></li>
+ <li><h3>Domaine</h3><p>Montre ce qu'Internet voit de votre entreprise : faux e-mails, site et noms publics, avec une note de A à F.</p><a href="{% url 'domaine' %}">Contrôler mon domaine</a></li>
+ <li><h3>Console pour terminal</h3><p>Lien suspect, mot de passe fuité, fichier douteux : sept contrôles gratuits dans un seul programme.</p><a href="{% url 'console' %}">Voir la console</a></li>
  <li><h3>Console SOC</h3><p>Reçoit les alertes de Wazuh, de Splunk et d'autres SIEM dans un tableau privé.</p><a href="{% url 'soc' %}">Voir comment ça marche</a></li></ul></div></section>
 </main>{% endblock %}
 {% block scripts %}<script src="{% static 'radar.js' %}?v={{ version }}" defer></script>{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titre %}Console pour terminal – Cyber Shield 253{% endblock %}
+{% block description %}Sept contrôles de sécurité gratuits dans un seul programme pour Linux, Kali, Mac et Windows.{% endblock %}
+{% block contenu %}<style>
+.con h2{margin:52px 0 14px;font-size:1.8rem}.con p,.con li{max-width:75ch}.con pre{margin:12px 0 6px;max-width:75ch;white-space:pre-wrap;overflow-wrap:anywhere}.con .scroll{overflow-x:auto}.con table{width:100%;border-collapse:collapse}.con th,.con td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}.con th{color:var(--ink)}.con ul{padding-left:1.2em;list-style:disc}.con li{margin:8px 0}.con .empreinte{font-size:.95rem}
+</style>
+<main id="contenu"><div class="tete dark grille"><div class="w"><h1>La console Cyber Shield 253</h1><p>Sept contrôles de sécurité dans un seul programme. Gratuit, sans compte et sans clé.</p>
+<div class="acts" style="margin-top:28px"><a class="btn p" href="{% url 'console_programme' %}" download>Télécharger la console</a></div></div></div>
+<div class="w court con">
+  <h2 style="margin-top:0">Les sept contrôles</h2>
+  <div class="scroll"><table><thead><tr><th>Contrôle</th><th>Ce qu'il fait</th></tr></thead><tbody>
+  <tr><td><strong>Domaine</strong></td><td>Note de A à F pour les e-mails et le site d'une entreprise.</td></tr>
+  <tr><td><strong>Fiche d'un domaine</strong></td><td>Date de création, date d'expiration et bureau d'enregistrement.</td></tr>
+  <tr><td><strong>Adresse IP</strong></td><td>Le réseau et l'organisation à qui elle appartient.</td></tr>
+  <tr><td><strong>Lien suspect</strong></td><td>Repère les signes de phishing sans ouvrir le lien.</td></tr>
+  <tr><td><strong>Mot de passe fuité</strong></td><td>Dit s'il est dans une fuite connue, sans jamais l'envoyer.</td></tr>
+  <tr><td><strong>Fichier suspect</strong></td><td>Vrai type, macros et double extension, sans ouvrir le fichier.</td></tr>
+  <tr><td><strong>Imprimantes</strong></td><td>Trouve les imprimantes du réseau et note leurs réglages.</td></tr>
+  </tbody></table></div>
+  <h2>La lancer</h2>
+  <p>Il faut Python 3.9 ou plus récent. Ouvrez un terminal dans le dossier des téléchargements.</p>
+  <p>Linux, Kali et Mac :</p><pre>python3 {{ fichier }}</pre><p>Windows :</p><pre>py {{ fichier }}</pre>
+  <p>Choisissez un numéro et répondez à la question. Vous pouvez garder chaque résultat en TXT ou en PDF.</p>
+  <h2>Ce qu'elle ne fait pas</h2>
+  <ul><li>Elle ne recherche pas des personnes : ni pseudo, ni téléphone, ni réseau social.</li><li>Elle n'attaque rien et n'essaie aucun mot de passe.</li><li>Ce n'est pas un antivirus, et elle ne remplace pas un audit.</li></ul>
+  <p style="margin-top:18px">Contrôlez seulement ce qui est à vous, ou avec l'accord écrit du responsable.</p>
+  <h2>Vérifier le fichier</h2>
+  <p>Le code est public sur <a href="{{ depot }}" rel="noopener">GitHub</a>. Empreinte SHA-256 de la version {{ version }} :</p>
+  <pre class="empreinte">{{ empreinte }}</pre>
+</div></main>{% endblock %}
