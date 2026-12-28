@@ -38,6 +38,7 @@ urlpatterns = [
     path("domaine", audit.domaine, name="domaine"),
     path("console", audit.console, name="console"),
     path("console/telecharger", audit.console_programme, name="console_programme"),
+    path("bouclier-rancon", audit.rancon, name="rancon"),
     path("health", audit.health, name="health"),
 
     path("soc/", soc.presentation, name="soc"),

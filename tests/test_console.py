@@ -126,7 +126,7 @@ def test_menu(monkeypatch, capsys, tmp_path):
     monkeypatch.setattr("builtins.input", lambda q="": next(reponses))
     assert programme.main([]) == 0
     ecran = capsys.readouterr().out
-    assert "n'ouvrez pas ce lien" in ecran and "introuvable" in ecran and "Telnet est ouvert" in ecran and "numéro de 1 à 7" in ecran
+    assert "n'ouvrez pas ce lien" in ecran and "introuvable" in ecran and "Telnet est ouvert" in ecran and "numéro de 1 à 8" in ecran
     assert len(list((tmp_path / "cybershield-rapports").glob("*.pdf"))) == 1
     cotes = [ligne for ligne in ecran.splitlines() if ligne[:1] in "╭│╰" and ligne]
     assert len({len(x) for x in cotes}) == 1                    # tous les cadres sont alignes

@@ -21,6 +21,20 @@ jobs:
       - name: Tests
         run: pytest -q
 
+  windows:
+    runs-on: windows-latest
+    continue-on-error: true      # premiers essais : un echec ici ne bloque pas le site
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,web]"
+      - name: Bouclier Rançon et console sous Windows
+        run: pytest -q tests/test_rancon.py tests/test_console.py
+
   demo-scan:
     runs-on: ubuntu-latest
     needs: tests

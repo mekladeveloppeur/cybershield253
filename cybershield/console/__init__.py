@@ -1,1 +1,1 @@
-"""Console Cyber Shield 253 : sept controles dans un seul menu."""
+"""Console Cyber Shield 253 : huit controles dans un seul menu."""

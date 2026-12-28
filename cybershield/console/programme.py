@@ -33,7 +33,8 @@ MENU = [("domaine", "Domaine", "nom de domaine", "Nom de domaine (exemple : mon-
         ("lien", "Lien suspect", "lien reçu", "Collez le lien, il ne sera pas ouvert"),
         ("motdepasse", "Mot de passe fuité", "caché à l'écran", "Mot de passe à vérifier (rien ne s'affiche)"),
         ("fichier", "Fichier suspect", "chemin du fichier", "Glissez le fichier ici, ou écrivez son chemin"),
-        ("imprimantes", "Imprimantes", "adresse ou réseau", "Adresse, réseau (192.168.1.0/24), ou demo")]
+        ("imprimantes", "Imprimantes", "adresse ou réseau", "Adresse, réseau (192.168.1.0/24), ou demo"),
+        ("rancon", "Bouclier Rançon", "ouvre son menu", "")]
 ACTIONS = {"domaine": modules.domaine, "fiche": modules.proprietaire, "ip": modules.adresse_ip, "lien": modules.lien, "fichier": modules.fichier}
 # Logo du site, un caractere par point : b bleu, r rouge, v vert, w blanc. Deux lignes donnent une ligne de terminal.
 BOUCLIER = (
@@ -71,7 +72,7 @@ def construire() -> bytes:
     racine = Path(__file__).resolve().parent.parent
     fichiers = {"__main__.py": b"import sys\nfrom cybershield.console.programme import main\nsys.exit(main())\n",
                 "cybershield/__init__.py": (racine / "__init__.py").read_bytes()}
-    for paquet in ("console", "domaine", "printers"):
+    for paquet in ("console", "domaine", "printers", "rancon"):
         fichiers.update({f"cybershield/{paquet}/{p.name}": p.read_bytes() for p in sorted((racine / paquet).glob("*.py"))})
     sortie = io.BytesIO(b"#!/usr/bin/env python3\n")
     sortie.seek(0, io.SEEK_END)
@@ -190,6 +191,11 @@ def essayer(nom: str, saisie: str | None = None) -> Rapport | None:
     return None
 
 
+def bouclier(args: list[str] | None = None) -> int:
+    from cybershield.rancon import programme as rancon             # ce module utilise les dessins de la console
+    return rancon.main(args or [], retour=True)
+
+
 def exporter(r: Rapport) -> None:
     choix = input("\n  Enregistrer le rapport ? [T]XT, [P]DF, ou Entrée pour continuer : ").strip().lower()
     if choix[:1] in ("t", "p"):
@@ -205,6 +211,8 @@ def main(argv=None) -> int:
         if hasattr(flux, "reconfigure"):
             flux.reconfigure(errors="replace")
     noms = [m[0] for m in MENU]
+    if args and args[0] == "rancon":
+        return bouclier(args[1:])
     if args:
         if args[0] not in noms or len(args) > 2 or (args[0] == "motdepasse" and len(args) > 1):      # jamais de mot de passe dans l'historique
             print(f"Usage : python3 {NOM_FICHIER}\n        python3 {NOM_FICHIER} domaine mon-entreprise.dj\nModules : {', '.join(noms)}")
@@ -224,6 +232,9 @@ def main(argv=None) -> int:
                 break
             if not (choix.isdigit() and 1 <= int(choix) <= len(MENU)):
                 print(peint(f"  Tapez un numéro de 1 à {len(MENU)}, ou 0 pour quitter.", "jaune"))
+                continue
+            if noms[int(choix) - 1] == "rancon":
+                bouclier()
                 continue
             r = essayer(noms[int(choix) - 1])
             if r:
