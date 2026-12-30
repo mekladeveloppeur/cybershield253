@@ -103,6 +103,7 @@ def test_cartes_contact_et_liens_retires(client):
     assert accueil.count('class="carte') == 5 and "Projet sur GitHub" in accueil and "/images/" in accueil
     for page in ("/", "/actualites/", "/projets/", "/equipe/", "/soc/", "/audit/", "/cartes"):
         html = client.get(page).content.decode()
+        assert html.count('href="mailto:cybershield253@gmail.com"') == 2, page
         assert html.count('href="https://wa.me/mekla_boy"') == 3 + (page == "/"), page
         assert "Conçu à Djibouti par l'équipe Cyber Shield 253." in html, page
         assert not any(m in html for m in ("cyberpcmekla", "flux.xml", "Administration", "version 0.")), page

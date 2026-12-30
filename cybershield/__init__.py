@@ -1,4 +1,4 @@
 """Cyber Shield 253 - plateforme souveraine d'audit de securite."""
 
-__version__ = "0.13.0"
+__version__ = "0.13.1"
 __author__ = "Abdoulkader Abdila Mohamed"

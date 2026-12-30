@@ -19,8 +19,8 @@
  <details class="menu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</summary><nav aria-label="Menu du téléphone">{% include "liens_menu.html" %}</nav></details>
 </header>
 {% block contenu %}{% endblock %}
-{% block contact %}<section class="contact dark grille"><div class="w"><div><h2>Une question sur un projet ?</h2><p>Écrivez directement à l'équipe sur WhatsApp.</p></div>{% include "bouton_whatsapp.html" %}</div></section>{% endblock %}
-<footer><span>Conçu à Djibouti par l'équipe Cyber Shield 253.</span> <span>Visites comptées sans cookie et sans garder votre adresse IP.</span></footer>
+{% block contact %}<section class="contact dark grille"><div class="w"><div><h2>Une question sur un projet ?</h2><p>Écrivez à l'équipe sur WhatsApp ou par e-mail.</p></div><div class="moyens">{% include "bouton_whatsapp.html" %}<a class="btn mail" href="mailto:{{ email_equipe }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>{{ email_equipe }}</a></div></div></section>{% endblock %}
+<footer><span>Conçu à Djibouti par l'équipe Cyber Shield 253. <a href="mailto:{{ email_equipe }}">{{ email_equipe }}</a></span> <span>Visites comptées sans cookie et sans garder votre adresse IP.</span></footer>
 {% block scripts %}{% endblock %}
 </body>
 </html>

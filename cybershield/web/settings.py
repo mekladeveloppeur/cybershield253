@@ -92,6 +92,7 @@ LOGIN_URL = "admin:login"
 CSRF_FAILURE_VIEW = "cybershield.web.contenu.views.page_expiree"
 OTP_TOTP_ISSUER = "Cyber Shield 253"
 
+EMAIL_EQUIPE = os.environ.get("EMAIL_EQUIPE", "cybershield253@gmail.com").strip()     # adresse publique de l'equipe
 WHATSAPP = os.environ.get("WHATSAPP", "mekla_boy").strip().lstrip("@")     # nom d'utilisateur WhatsApp de l'equipe
 VISITES_JETON = os.environ.get("VISITES_JETON", "").strip()                # lecture du rapport quotidien des visites
 VISITES_ALERTE = os.environ.get("VISITES_ALERTE", "").strip()              # script Google prevenu a chaque nouveau visiteur

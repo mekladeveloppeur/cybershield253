@@ -151,6 +151,7 @@ nav.large{align-items:center}nav .btn{min-height:42px;padding:0 20px;background:
 .roles{margin-top:30px}.roles div{display:grid;grid-template-columns:minmax(180px,280px) 1fr;gap:6px 40px;padding:18px 0;border-top:1px solid var(--line)}.roles dt{font:600 1.2rem Bricolage,sans-serif;color:var(--ink)}
 .contact{border-top:1px solid var(--dl)}.contact .w{display:flex;align-items:center;justify-content:space-between;gap:24px 48px;flex-wrap:wrap;padding-block:clamp(44px,5vw,68px)}.contact p{margin-top:10px;font-size:1.12rem}
 .dark .btn.wa{background:#5fdc88;border-color:#5fdc88;color:#062414;gap:10px;min-height:56px}.dark .btn.wa:hover{background:#fff;border-color:#fff;color:#062414}.wa svg{width:24px;height:24px}
+.moyens{display:flex;gap:14px;flex-wrap:wrap}.btn.mail{gap:10px;min-height:56px}.mail svg{width:24px;height:24px;flex:none}
 @media(max-width:1000px){nav.large{gap:18px}.missions ul{grid-template-columns:1fr 1fr}.cartes{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){
  nav.large{display:none}.menu{display:block}header{flex-wrap:nowrap;padding-block:8px}
